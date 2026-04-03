@@ -18,8 +18,35 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Lorris.  If not, see <http://www.gnu.org/licenses/>.
 
+## Clone and build
 
-Lorris uses following libraries:
+### Clone:
+```
+git clone <repository URL>
+cd Lorris
+git submodule update --init --recursive
+```
+
+### Build and deploy on Mac:
+If there are missing dependencies, the build script should inform you about it including how to install them.
+Also, it should be able to open the project in QT Creator and build it natively using the IDE.
+```
+./build_mac.sh
+./deploy_mac.sh
+```
+
+### Build and deploy on Windows:
+(I am refactoring the code on Mac now, so the compatibility with Windows should be tested before merging.)
+```
+//TODO
+```
+
+### Build and deploy on Linux:
+```
+//TODO
+```
+
+## Lorris uses following libraries:
     Qt Framework (http://qt.nokia.com/), the cross-platform application
         and UI framework, which is distributed under the GNU LGPL v2.1
 
