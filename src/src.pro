@@ -13,6 +13,7 @@ QT += gui core network
 lessThan(QT_MAJOR_VERSION, 6): QT += script
 greaterThan(QT_MAJOR_VERSION, 5) {
     QT += qml
+    CONFIG += c++17
 }
 
 win32:TARGET = Lorris
