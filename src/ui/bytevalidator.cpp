@@ -25,7 +25,7 @@ QValidator::State ByteValidator::validate(QString &in, int &pos) const
             return Invalid;
     }
 
-    QStringList tok = in.split(' ', QString::SkipEmptyParts);
+    QStringList tok = in.split(' ', Qt::SkipEmptyParts);
     if(tok.isEmpty())
         return Intermediate;
 

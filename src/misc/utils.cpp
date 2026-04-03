@@ -12,7 +12,8 @@
 #include <QFile>
 #include <QDir>
 #include <QDesktopServices>
-#include <QDesktopWidget>
+#include <QScreen>
+#include <QGuiApplication>
 
 #if QT_VERSION < 0x050000
 #include <QDesktopServices>
@@ -48,7 +49,7 @@ QByteArray Utils::convertByteStr(QString str)
 {
     QByteArray res;
 
-    QStringList tok = str.split(' ', QString::SkipEmptyParts);
+    QStringList tok = str.split(' ', Qt::SkipEmptyParts);
     if(tok.isEmpty())
         return res;
 
@@ -161,7 +162,7 @@ QString Utils::getFontSaveString(const QFont &font)
 
 QFont Utils::getFontFromString(const QString &str)
 {
-    QStringList vals = str.split(';', QString::SkipEmptyParts);
+    QStringList vals = str.split(';', Qt::SkipEmptyParts);
     if(vals.size() != 4)
         return QFont();
 
@@ -189,7 +190,7 @@ QFont Utils::getFontFromString(const QString &str)
                 fnt.setStyleHint(QFont::StyleHint(val));
                 break;
             case 3: // weight
-                fnt.setWeight(val);
+                fnt.setWeight(static_cast<QFont::Weight>(val));
                 break;
         }
     }
@@ -207,11 +208,13 @@ QString Utils::saveWindowParams(QWidget *w)
 
 void Utils::loadWindowParams(QWidget *w, const QString &param)
 {
-    QStringList params = param.split(';', QString::SkipEmptyParts);
+    QStringList params = param.split(';', Qt::SkipEmptyParts);
     if(params.size() < 5)
         return;
 
-    QDesktopWidget *d = qApp->desktop();
+    QScreen *d = QGuiApplication::screenAt(w->pos());
+    if (!d)
+        d = QGuiApplication::primaryScreen();
     QRect s;
     for(int i = 0; i < params.size(); ++i)
     {
@@ -225,16 +228,16 @@ void Utils::loadWindowParams(QWidget *w, const QString &param)
             }
             break;
         case 1:
-            s.setWidth((std::min)(d->width(), val));
+            s.setWidth((std::min)(d->geometry().width(), val));
             break;
         case 2:
-            s.setHeight((std::min)(d->height(), val));
+            s.setHeight((std::min)(d->geometry().height(), val));
             break;
         case 3:
-            s.setX((std::max)(0, (std::min)(d->width() - s.width(), val)));
+            s.setX((std::max)(0, (std::min)(d->geometry().width() - s.width(), val)));
             break;
         case 4:
-            s.setY((std::max)(0, (std::min)(d->height() - s.height(), val)));
+            s.setY((std::max)(0, (std::min)(d->geometry().height() - s.height(), val)));
             break;
         }
     }
@@ -301,7 +304,7 @@ QString Utils::storageLocation(StandardLocation loc)
     return QDesktopServices::storageLocation(locations[loc]);
 #else
     static const QStandardPaths::StandardLocation locations[] = {
-        QStandardPaths::DataLocation,
+        QStandardPaths::AppDataLocation,
         QStandardPaths::DocumentsLocation
     };
     return QStandardPaths::writableLocation(locations[loc]);

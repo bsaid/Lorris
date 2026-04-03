@@ -238,14 +238,14 @@ void RenderWidget::setRotationZ(float ang)
 
 void RenderWidget::mousePressEvent(QMouseEvent *ev)
 {
-    if(!(ev->buttons() & (Qt::LeftButton | Qt::MidButton)))
+    if(!(ev->buttons() & (Qt::LeftButton | Qt::MiddleButton)))
         return QOpenGLWidget::mousePressEvent(ev);
     lastPos = ev->pos();
 }
 
 void RenderWidget::mouseMoveEvent(QMouseEvent *event)
 {
-    if(!(event->buttons() & (Qt::LeftButton | Qt::MidButton)))
+    if(!(event->buttons() & (Qt::LeftButton | Qt::MiddleButton)))
         return QOpenGLWidget::mouseMoveEvent(event);
 
     int dx = event->x() - lastPos.x();
@@ -253,7 +253,7 @@ void RenderWidget::mouseMoveEvent(QMouseEvent *event)
 
     if (event->buttons() & Qt::LeftButton)
         rotateCamera(dy, dx, 0);
-    else if (event->buttons() & Qt::MidButton)
+    else if (event->buttons() & Qt::MiddleButton)
         rotateCamera(dy, 0, dx);
 
     lastPos = event->pos();
@@ -261,10 +261,13 @@ void RenderWidget::mouseMoveEvent(QMouseEvent *event)
 
 void RenderWidget::wheelEvent(QWheelEvent *ev)
 {
-    if(ev->delta() == 0)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    int delta = ev->angleDelta().y();
+#else
+    int delta = ev->delta();
+#endif
+    if(delta == 0)
         return;
-
-    int delta = (ev->delta());
 
     m_scale += 0.05*(delta/120);
     if(m_scale <= 0)

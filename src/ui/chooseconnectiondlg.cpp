@@ -68,12 +68,12 @@ public:
         int vmargin = style->pixelMetric(QStyle::PM_FocusFrameVMargin, &opt, opt.widget);
         res.setHeight(2 * opt.fontMetrics.lineSpacing()+2*vmargin);
 
-        int namew = opt.fontMetrics.width(index.data(Qt::DisplayRole).toString());
-        int statew = opt.fontMetrics.width(connectionStateString(conn->state()));
+        int namew = opt.fontMetrics.horizontalAdvance(index.data(Qt::DisplayRole).toString());
+        int statew = opt.fontMetrics.horizontalAdvance(connectionStateString(conn->state()));
 
         int margin = style->pixelMetric(QStyle::PM_FocusFrameHMargin, &opt, opt.widget);
         int line1w = namew + margin + statew;
-        int line2w = opt.fontMetrics.width(conn->details());
+        int line2w = opt.fontMetrics.horizontalAdvance(conn->details());
 
         res.setWidth(2*opt.fontMetrics.lineSpacing() + 3*margin + (std::max)(line1w, line2w));
 

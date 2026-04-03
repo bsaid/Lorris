@@ -14,7 +14,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QPushButton>
-#include <QDesktopWidget>
+
 #include <QtConcurrentRun>
 #include <QFuture>
 #include <QFutureWatcher>
@@ -81,7 +81,7 @@ UpdateCheckResult Updater::checkManifest()
         {
             s = rep->readLine();
 
-            QStringList parts = s.split(' ', QString::SkipEmptyParts);
+            QStringList parts = s.split(' ', Qt::SkipEmptyParts);
             if(parts.size() < 3 || !ver.contains(parts[0]))
                 continue;
 

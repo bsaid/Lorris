@@ -42,7 +42,7 @@ TabView::TabView(MainWindow *parent) :
 
     QHBoxLayout *layout = new QHBoxLayout(this);
     m_layouts.insert(layout);
-    layout->setMargin(LAYOUT_MARGIN);
+    layout->setContentsMargins(LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN);
 
     m_active_widget = newTabWidget(layout);
 
@@ -199,7 +199,7 @@ void TabView::split(int pos, int index)
             if(setAsMain) setLayout(l);
             else          parentL->insertLayout(idx, l, 50);
 
-            l->setMargin(setAsMain ? LAYOUT_MARGIN : 0);
+            l->setContentsMargins(setAsMain ? LAYOUT_MARGIN : 0, setAsMain ? LAYOUT_MARGIN : 0, setAsMain ? LAYOUT_MARGIN : 0, setAsMain ? LAYOUT_MARGIN : 0);
             l->addWidget(widget, 50);
         }
         else
@@ -208,7 +208,7 @@ void TabView::split(int pos, int index)
             l->removeWidget(widget);
 
             QBoxLayout *newL = newLayout(horizontal);
-            newL->setMargin(0);
+            newL->setContentsMargins(0, 0, 0, 0);
             newL->addWidget(widget, 50);
             l->insertLayout(pos, newL, 50);
 
@@ -441,7 +441,7 @@ void TabView::loadData(DataFileParser *file)
     m_active_widget = NULL;
 
     QBoxLayout *l = newLayout(type == ITEM_LAYOUT_V);
-    l->setMargin(LAYOUT_MARGIN);
+    l->setContentsMargins(LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN);
     setLayout(l);
 
     QHash<quint32, quint32> id_pair;
@@ -474,7 +474,7 @@ void TabView::loadData(DataFileParser *file)
         {
             QHBoxLayout *layout = new QHBoxLayout(this);
             m_layouts.insert(layout);
-            layout->setMargin(LAYOUT_MARGIN);
+            layout->setContentsMargins(LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN, LAYOUT_MARGIN);
         }
         m_active_widget = newTabWidget((QBoxLayout*)layout());
         removeEmptyLayouts();
@@ -503,7 +503,7 @@ void TabView::loadLayoutStructure(DataFileParser *file, QBoxLayout *parent, QHas
             case ITEM_LAYOUT_V:
             {
                 QBoxLayout *l = newLayout(type == ITEM_LAYOUT_V);
-                l->setMargin(0);
+                l->setContentsMargins(0, 0, 0, 0);
                 parent->addLayout(l, stretch);
                 loadLayoutStructure(file, l, id_pair);
 
