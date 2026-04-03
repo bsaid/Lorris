@@ -29,14 +29,22 @@ step()  { echo -e "\n${CYAN}${BOLD}==> $*${RESET}"; }
 ok()    { echo -e "${GREEN}✓ $*${RESET}"; }
 die()   { echo -e "${RED}✗ $*${RESET}" >&2; exit 1; }
 
-# ── Locate qmake (Qt5) ───────────────────────────────────────────────────────
+# ── Locate qmake (Qt6 preferred, Qt5 fallback) ───────────────────────────────
 QMAKE=""
-# Build a list of candidates: Homebrew arm64, Homebrew x86, PATH
+# Build a list of candidates: Qt6 first, then Qt5, then PATH
 candidates=(
+    "/opt/homebrew/opt/qt/bin/qmake"
+    "/opt/homebrew/opt/qt6/bin/qmake"
+    "/usr/local/opt/qt/bin/qmake"
+    "/usr/local/opt/qt6/bin/qmake"
     "/opt/homebrew/opt/qt@5/bin/qmake"
     "/usr/local/opt/qt@5/bin/qmake"
 )
-# Also search Homebrew Cellar directly (handles broken opt symlinks)
+# Also search Homebrew Cellar directly (handles broken opt symlinks) — Qt6 first
+while IFS= read -r f; do candidates+=("$f"); done < <(
+    find /opt/homebrew/Cellar/qt /opt/homebrew/Cellar/qtbase /usr/local/Cellar/qt /usr/local/Cellar/qtbase \
+         -maxdepth 3 -name qmake -type f 2>/dev/null | sort -rV
+)
 while IFS= read -r f; do candidates+=("$f"); done < <(
     find /opt/homebrew/Cellar/qt@5 /usr/local/Cellar/qt@5 \
          -maxdepth 3 -name qmake -type f 2>/dev/null | sort -rV
@@ -45,17 +53,31 @@ while IFS= read -r f; do candidates+=("$f"); done < <(
 path_qmake=$(command -v qmake 2>/dev/null || true)
 [[ -n "$path_qmake" ]] && candidates+=("$path_qmake")
 
+# First pass: prefer Qt6
 for candidate in "${candidates[@]}"; do
     [[ -f "$candidate" && -x "$candidate" ]] || continue
     version=$("$candidate" --version 2>&1 | grep -oE 'Qt version [0-9]+' | grep -oE '[0-9]+$' || true)
-    if [[ "$version" == "5" ]]; then
+    if [[ "$version" == "6" ]]; then
         QMAKE="$candidate"
+        QT_VERSION="$version"
         break
     fi
 done
+# Second pass: fall back to Qt5 if no Qt6 found
+if [[ -z "$QMAKE" ]]; then
+    for candidate in "${candidates[@]}"; do
+        [[ -f "$candidate" && -x "$candidate" ]] || continue
+        version=$("$candidate" --version 2>&1 | grep -oE 'Qt version [0-9]+' | grep -oE '[0-9]+$' || true)
+        if [[ "$version" == "5" ]]; then
+            QMAKE="$candidate"
+            QT_VERSION="$version"
+            break
+        fi
+    done
+fi
 
 if [[ -z "$QMAKE" ]]; then
-    die "Qt5 qmake not found.\nInstall it with:  brew install qt@5\nThen re-run this script."
+    die "Qt6 or Qt5 qmake not found.\nInstall Qt6 with:  brew install qt\nThen re-run this script."
 fi
 ok "Using qmake: $QMAKE  ($("$QMAKE" --version | head -1))"
 
