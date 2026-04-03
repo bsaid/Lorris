@@ -9,7 +9,11 @@ greaterThan(QT_MAJOR_VERSION, 4) {
     CONFIG += uitools
 }
 
-QT += gui core network script
+QT += gui core network
+lessThan(QT_MAJOR_VERSION, 6): QT += script
+greaterThan(QT_MAJOR_VERSION, 5) {
+    QT += qml
+}
 
 win32:TARGET = Lorris
 else:TARGET = lorris
@@ -73,7 +77,6 @@ SOURCES += ui/mainwindow.cpp \
     LorrisProxy/tcpserver.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scriptwidget.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scripteditor.cpp \
-    ../dep/qscriptsyntaxhighlighter.cpp \
     LorrisAnalyzer/playback.cpp \
     LorrisAnalyzer/DataWidgets/inputwidget.cpp \
     joystick/joymgr.cpp \
@@ -94,8 +97,6 @@ SOURCES += ui/mainwindow.cpp \
     shared/defmgr.cpp \
     shared/programmer.cpp \
     ../dep/ecwin7/ecwin7.cpp \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.cpp \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptengine.cpp \
     LorrisAnalyzer/DataWidgets/circlewidget.cpp \
     ui/rangeselectdialog.cpp \
@@ -213,7 +214,6 @@ HEADERS += ui/mainwindow.h \
     LorrisProxy/tcpserver.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scriptwidget.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scripteditor.h \
-    ../dep/qscriptsyntaxhighlighter_p.h \
     LorrisAnalyzer/playback.h \
     LorrisAnalyzer/DataWidgets/inputwidget.h \
     joystick/joymgr.h \
@@ -236,8 +236,6 @@ HEADERS += ui/mainwindow.h \
     shared/defmgr.h \
     shared/programmer.h \
     ../dep/ecwin7/ecwin7.h \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.h \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptengine.h \
     LorrisAnalyzer/DataWidgets/circlewidget.h \
     ui/rangeselectdialog.h \
@@ -322,6 +320,17 @@ HEADERS += ui/mainwindow.h \
     ../dep/qextserialport/src/qextserialenumerator.h \
     LorrisProxy/udpserver.h \
     LorrisProxy/server.h
+
+lessThan(QT_MAJOR_VERSION, 6) {
+    SOURCES += \
+        ../dep/qscriptsyntaxhighlighter.cpp \
+        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.cpp \
+        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.cpp
+    HEADERS += \
+        ../dep/qscriptsyntaxhighlighter_p.h \
+        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.h \
+        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.h
+}
 
 FORMS += \
     LorrisAnalyzer/sourcedialog.ui \
