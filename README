@@ -36,10 +36,32 @@ Also, it should be able to open the project in QT Creator and build it natively 
 ```
 
 ### Build and deploy on Windows:
-(I am refactoring the code on Mac now, so the compatibility with Windows should be tested before merging.)
+
+**Prerequisites:**
+- Qt 6.11.0 with MinGW 13.1.0 (64-bit) — install via the [Qt Online Installer](https://www.qt.io/download)
+  - In the installer, select: *Qt 6.11.0 → MinGW 13.1.0 64-bit* and *Qt Tools → MinGW 13.1.0 64-bit*
+  - The scripts expect Qt installed under `C:\Qt` (the default installer path)
+
+**Build:**
 ```
-//TODO
+build_windows.bat
 ```
+Options:
+- `--clean` — clean all build artifacts and rebuild from scratch
+- `-j N` — use N parallel compile jobs (default: 4)
+
+Output: `bin\release\Lorris.exe`
+
+**Deploy (bundle Qt DLLs and create distributable ZIP):**
+```
+deploy_windows.bat
+```
+Or build and deploy in one step:
+```
+deploy_windows.bat --build
+```
+
+Output: `bin\release\Lorris-windows.zip` — a self-contained archive with `Lorris.exe`, all required Qt DLLs, plugins, and MinGW runtime DLLs. Can be distributed and run on any 64-bit Windows machine without Qt installed.
 
 ### Build and deploy on Linux:
 ```
