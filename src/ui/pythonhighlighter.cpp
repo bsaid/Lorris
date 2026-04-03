@@ -6,6 +6,7 @@
 ***********************************************/
 
 #include "pythonhighlighter.h"
+#include <QRegularExpression>
 
 static const QString keywords[] =
 {
@@ -64,14 +65,14 @@ void PythonHighlighter::highlightBlock(const QString &text)
 {
     foreach(rule r, m_rules)
     {
-        QRegExp exp(r.exp);
-        int pos = exp.indexIn(text, 0);
-        while(pos != -1)
+        QRegularExpression exp(r.exp);
+        QRegularExpressionMatchIterator it = exp.globalMatch(text);
+        while(it.hasNext())
         {
-            pos = exp.pos(r.len);
-            int len = exp.cap(r.len).length();
+            QRegularExpressionMatch match = it.next();
+            int pos = match.capturedStart(r.len);
+            int len = match.capturedLength(r.len);
             setFormat(pos, len, r.fmt);
-            pos = exp.indexIn(text, pos+exp.matchedLength());
         }
     }
 }
