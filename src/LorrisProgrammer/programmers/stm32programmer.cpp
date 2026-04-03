@@ -226,7 +226,7 @@ void STM32Programmer::flashRaw(HexFile& file, quint8 memId, chip_definition& chi
         int block_size = flash_mem->pagesize > 0x1800 ? 0x1800 : flash_mem->pagesize;
         for(int off = 0; off < data.size() && !m_cancel_req; off += cmp)
         {
-            cmp = (std::min)(block_size, data.size() - off);
+            cmp = (std::min)(block_size, (int)(data.size() - off));
             aligned = cmp;
             if(aligned & (4 - 1))
                 aligned = (cmp + 4) & ~(4 - 1);

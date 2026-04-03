@@ -193,8 +193,7 @@ bool UsbShupito23Connection::getFirmwareDetails(ShupitoFirmwareDetails & details
         details.hw_major = c->data[1];
         details.hw_minor = c->data[2];
         uint32_t fw_timestamp = c->data[3] | (c->data[4] << 8) | (c->data[5] << 16) | (c->data[6] << 24);
-        details.fw_timestamp.setTimeSpec(Qt::UTC);
-        details.fw_timestamp.setTime_t(fw_timestamp);
+        details.fw_timestamp = QDateTime::fromSecsSinceEpoch(fw_timestamp, Qt::UTC);
         details.fw_zone_offset = (int16_t)(c->data[7] | (c->data[8] << 8));
         details.fw_timestamp = details.fw_timestamp.addSecs(details.fw_zone_offset * 60);
 

@@ -33,7 +33,7 @@
 #include "qextserialenumerator_p.h"
 #include <QtCore/QDebug>
 #include <QtCore/QMetaType>
-#include <QtCore/QRegExp>
+#include <QtCore/QRegularExpression>
 #include <objbase.h>
 #include <initguid.h>
 #include <setupapi.h>
@@ -60,7 +60,7 @@ protected:
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
     bool winEvent( MSG* message, long* result ) {
 #else
-    bool nativeEvent(const QByteArray & /*eventType*/, void *msg, long *result) {
+    bool nativeEvent(const QByteArray & /*eventType*/, void *msg, qintptr *result) {
         MSG *message = static_cast<MSG*>(msg);
 #endif
         if ( message->message == WM_DEVICECHANGE ) {
@@ -229,11 +229,12 @@ static bool getDeviceDetailsWin( QextPortInfo* portInfo, HDEVINFO devInfo, PSP_D
     ::RegCloseKey(devKey);
 
     portInfo->physName = "\\\\.\\" + portInfo->portName;
-    QRegExp idRx(QLatin1String("VID_(\\w+)&PID_(\\w+)"));
-    if(hardwareIDs.toUpper().contains(idRx)) {
+    QRegularExpression idRx(QLatin1String("VID_(\\w+)&PID_(\\w+)"));
+    QRegularExpressionMatch idMatch = idRx.match(hardwareIDs.toUpper());
+    if(idMatch.hasMatch()) {
         bool dummy;
-        portInfo->vendorID = idRx.cap(1).toInt(&dummy, 16);
-        portInfo->productID = idRx.cap(2).toInt(&dummy, 16);
+        portInfo->vendorID = idMatch.captured(1).toInt(&dummy, 16);
+        portInfo->productID = idMatch.captured(2).toInt(&dummy, 16);
         //qDebug() << "got vid:" << vid << "pid:" << pid;
     }
     return true;
@@ -278,7 +279,7 @@ QList<QextPortInfo> QextSerialEnumeratorPrivate::getPorts_sys()
 {
     QList<QextPortInfo> ports;
     enumerateDevicesWin(GUID_DEVCLASS_PORTS, &ports);
-    qSort(ports.begin(), ports.end(), lessThan);
+    std::sort(ports.begin(), ports.end(), lessThan);
     return ports;
 }
 
