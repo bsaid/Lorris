@@ -3,7 +3,7 @@
 # subdirectories here. Add them in the ".gitignore" file
 # in that subdirectory instead.
 #
-# NOTE! Please use 'git-ls-files -i --exclude-standard'
+# NOTE! Please use 'git-ls-files -i -c --exclude-standard'
 # command after changing this file, to see if there are
 # any tracked files which get ignored after the change.
 #
@@ -73,3 +73,14 @@ src/pch.h.cpp
 dep/qscintilla2/lib/qscintilla2_lorrisd.dll
 
 moc_predefs.h
+
+# Windows build artifacts
+/qrc/
+/ui/
+dep/qwt/src/moc/
+dep/qwt/textengines/Makefile
+dep/qscintilla2/lib/qscintilla2_lorris.dll
+dep/qscintilla2/release/
+dep/qscintilla2/debug/
+/src/release/
+/src/debug/
