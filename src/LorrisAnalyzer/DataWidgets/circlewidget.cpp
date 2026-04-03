@@ -310,7 +310,7 @@ void CircleDraw::paintEvent(QPaintEvent *)
         if(m_userVal.isValid())
         {
             QString str = m_userVal.toString();
-            int w = fontMetrics().width(str)+5;
+            int w = fontMetrics().horizontalAdvance(str)+5;
             p.drawText(QRect(width()-w, 0, w, height()), str);
         }
     }

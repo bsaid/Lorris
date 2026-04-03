@@ -188,7 +188,7 @@ static void qwtDrawBackground( QPainter *painter, QwtPlotCanvas *canvas )
         } 
         else 
         {
-            rects = painter->clipRegion().rects();
+            for (auto _it = painter->clipRegion().begin(); _it != painter->clipRegion().end(); ++_it) rects += *_it;
         }
 
 #if 1
@@ -248,7 +248,7 @@ static void qwtDrawBackground( QPainter *painter, QwtPlotCanvas *canvas )
         painter->setPen( Qt::NoPen );
         painter->setBrush( brush );
 
-        painter->drawRects( painter->clipRegion().rects() );
+        for (auto _it = painter->clipRegion().begin(); _it != painter->clipRegion().end(); ++_it) painter->drawRect(*_it);
 
     }
 
@@ -942,7 +942,7 @@ void QwtPlotCanvas::drawBorder( QPainter *painter )
 #else
         QStyleOptionFrameV3 opt;
 #endif
-        opt.init(this);
+        opt.initFrom(this);
 
         int frameShape  = frameStyle() & QFrame::Shape_Mask;
         int frameShadow = frameStyle() & QFrame::Shadow_Mask;

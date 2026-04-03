@@ -245,7 +245,7 @@ void QwtPlotRenderer::renderDocument( QwtPlot *plot,
         QPrinter printer;
         printer.setColorMode( QPrinter::Color );
         printer.setFullPage( true );
-        printer.setPaperSize( sizeMM, QPrinter::Millimeter );
+        printer.setPageSize( QPageSize( sizeMM, QPageSize::Millimeter ) );
         printer.setDocName( title );
         printer.setOutputFileName( fileName );
         printer.setOutputFormat( QPrinter::PdfFormat );
@@ -262,7 +262,7 @@ void QwtPlotRenderer::renderDocument( QwtPlot *plot,
         QPrinter printer;
         printer.setColorMode( QPrinter::Color );
         printer.setFullPage( true );
-        printer.setPaperSize( sizeMM, QPrinter::Millimeter );
+        printer.setPageSize( QPageSize( sizeMM, QPageSize::Millimeter ) );
         printer.setDocName( title );
         printer.setOutputFileName( fileName );
         printer.setOutputFormat( QPrinter::PostScriptFormat );
@@ -436,9 +436,8 @@ void QwtPlotRenderer::render( QwtPlot *plot,
     {
         // subtract the contents margins
 
-        int left, top, right, bottom;
-        plot->getContentsMargins( &left, &top, &right, &bottom );
-        layoutRect.adjust( left, top, -right, -bottom );
+        const QMargins cm = plot->contentsMargins();
+        layoutRect.adjust( cm.left(), cm.top(), -cm.right(), -cm.bottom() );
     }
 
     QwtPlotLayout *layout = plot->plotLayout();

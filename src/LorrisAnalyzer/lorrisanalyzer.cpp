@@ -473,7 +473,7 @@ void LorrisAnalyzer::saveButton()
     if(m_storage.getFilename().isEmpty())
         return;
 
-    QStringList name = m_storage.getFilename().split(QRegExp("[\\/]"), QString::SkipEmptyParts);
+    QStringList name = m_storage.getFilename().split(QRegularExpression("[\\/]"), Qt::SkipEmptyParts);
     emit statusBarMsg(tr("File \"%1\" was saved").arg(name.last()), 5000);
     m_data_changed = false;
 }
@@ -484,7 +484,7 @@ void LorrisAnalyzer::saveAsButton()
     if(m_storage.getFilename().isEmpty())
         return;
 
-    QStringList name = m_storage.getFilename().split(QRegExp("[\\/]"), QString::SkipEmptyParts);
+    QStringList name = m_storage.getFilename().split(QRegularExpression("[\\/]"), Qt::SkipEmptyParts);
     emit statusBarMsg(tr("File \"%1\" was saved").arg(name.last()), 5000);
     m_data_changed = false;
 }
@@ -504,7 +504,7 @@ void LorrisAnalyzer::exportBin()
         return Utils::showErrorBox(ex);
     }
 
-    QString name = filename.split(QRegExp("[\\/]"), QString::SkipEmptyParts).last();
+    QString name = filename.split(QRegularExpression("[\\/]"), Qt::SkipEmptyParts).last();
     emit statusBarMsg(tr("Binary data were exported to file \"%1\"").arg(name), 5000);
 
     sConfig.set(CFG_STRING_ANALYZER_IMPORT, filename);

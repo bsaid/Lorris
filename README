@@ -66,3 +66,4 @@ Lorris uses following libraries:
     libyb (https://github.com/avakar/libyb),  library that provides access
         to USB devices and is released under the Boost Software License
 
+TODO: I was editing the dependencies directly when I was refactoring the code to support Qt6. Maybe the dependencies should be pulled from their original repositories instead of my direct editations.

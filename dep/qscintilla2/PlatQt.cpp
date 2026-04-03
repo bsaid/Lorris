@@ -38,7 +38,12 @@
 #include <qcursor.h>
 #include <qlibrary.h>
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <qdesktopwidget.h>
+#else
+#include <QScreen>
+#include <QGuiApplication>
+#endif
 #include <qpolygon.h>
 
 #include "SciNamespace.h"
@@ -111,10 +116,8 @@ void Font::Create(const FontParameters &fp)
     }
 
 #if defined(Q_OS_MAC)
-#if QT_VERSION >= 0x040700
+#if QT_VERSION >= 0x040700 && QT_VERSION < 0x060000
     strategy = static_cast<QFont::StyleStrategy>(strategy | QFont::ForceIntegerMetrics);
-#else
-#warning "Correct handling of QFont metrics requires Qt v4.7.0 or later"
 #endif
 #endif
 
@@ -123,7 +126,8 @@ void Font::Create(const FontParameters &fp)
     // If name of the font begins with a '-', assume, that it is an XLFD.
     if (fp.faceName[0] == '-')
     {
-        f->setRawName(fp.faceName);
+        // setRawName removed in Qt6, fall through to setFamily
+        f->setFamily(fp.faceName);
     }
     else
     {
@@ -148,7 +152,7 @@ void Font::Create(const FontParameters &fp)
         else
             qt_weight = QFont::Black;
 
-        f->setWeight(qt_weight);
+        f->setWeight(static_cast<QFont::Weight>(qt_weight));
 
         f->setItalic(fp.italic);
     }
@@ -398,8 +402,8 @@ void SurfaceImpl::RoundedRectangle(PRectangle rc, ColourDesired fore,
 
     painter->setPen(convertQColor(fore));
     painter->setBrush(convertQColor(back));
-    painter->drawRoundRect(
-            QRectF(rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top));
+    painter->drawRoundedRect(
+            QRectF(rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top), 25, 25, Qt::RelativeSize);
 }
 
 void SurfaceImpl::AlphaRectangle(PRectangle rc, int cornerSize,
@@ -411,9 +415,9 @@ void SurfaceImpl::AlphaRectangle(PRectangle rc, int cornerSize,
     const int radius = (cornerSize ? 25 : 0);
 
     painter->setBrush(convertQColor(fill, alphaFill));
-    painter->drawRoundRect(
+    painter->drawRoundedRect(
             QRectF(rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top),
-            radius, radius);
+            radius, radius, Qt::RelativeSize);
 }
 
 void SurfaceImpl::drawRect(const PRectangle &rc)
@@ -530,7 +534,7 @@ void SurfaceImpl::MeasureWidths(Font &font_, const char *s, int len,
     {
         // We can't just add the individual character widths together because
         // of kerning.
-        XYPOSITION width = fm.width(qs.left(i_char + 1));
+        XYPOSITION width = fm.horizontalAdvance(qs.left(i_char + 1));
 
         if (unicodeMode)
         {
@@ -549,13 +553,13 @@ void SurfaceImpl::MeasureWidths(Font &font_, const char *s, int len,
 
 XYPOSITION SurfaceImpl::WidthText(Font &font_, const char *s, int len)
 {
-    return metrics(font_).width(convertText(s, len));
+    return metrics(font_).horizontalAdvance(convertText(s, len));
 
 }
 
 XYPOSITION SurfaceImpl::WidthChar(Font &font_, char ch)
 {
-    return metrics(font_).width(ch);
+    return metrics(font_).horizontalAdvance(ch);
 }
 
 XYPOSITION SurfaceImpl::Ascent(Font &font_)
@@ -788,7 +792,7 @@ void Window::SetTitle(const char *s)
 PRectangle Window::GetMonitorRect(Point pt)
 {
     QPoint qpt = PWindow(wid)->mapToGlobal(QPoint(pt.x, pt.y));
-    QRect qr = QApplication::desktop()->availableGeometry(qpt);
+    QRect qr = QGuiApplication::primaryScreen()->availableGeometry();
     qpt = PWindow(wid)->mapFromGlobal(qr.topLeft());
 
     return PRectangle(qpt.x(), qpt.y(), qpt.x() + qr.width(), qpt.y() + qr.height());

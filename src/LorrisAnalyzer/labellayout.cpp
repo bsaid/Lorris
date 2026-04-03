@@ -374,7 +374,7 @@ DraggableLabel::DraggableLabel(const QString &text, quint32 pos, bool drop, bool
     valueLabel->setAcceptDrops(m_drop);
 
     layout->setSpacing(0);
-    layout->setMargin(0);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(valueLabel, 2);
 
     if(!drop || !drag)
@@ -478,7 +478,7 @@ void DraggableLabel::dragEnterEvent(QDragEnterEvent *event)
 
     event->acceptProposedAction();
     QString css = valueLabel->styleSheet();
-    css.replace(QRegExp("orange"), "red");
+    css.replace(QRegularExpression("orange"), "red");
     valueLabel->setStyleSheet(css);
 }
 
@@ -488,7 +488,7 @@ void DraggableLabel::dragLeaveEvent(QDragLeaveEvent */*event*/)
         return;
 
     QString css = valueLabel->styleSheet();
-    css.replace(QRegExp("red"), "orange");
+    css.replace(QRegularExpression("red"), "orange");
     valueLabel->setStyleSheet(css);
 }
 
@@ -510,7 +510,7 @@ void DraggableLabel::dropEvent(QDropEvent *event)
     emit changePos(myPos, pos);
 
     QString css = valueLabel->styleSheet();
-    css.replace(QRegExp("red"), "orange");
+    css.replace(QRegularExpression("red"), "orange");
     valueLabel->setStyleSheet(css);
 
     event->acceptProposedAction();

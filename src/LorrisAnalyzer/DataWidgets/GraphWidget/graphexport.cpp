@@ -244,9 +244,9 @@ bool GraphExport::exportData()
     connect(this, SIGNAL(updateProgress(int)), ui->progress, SLOT(setValue(int)), Qt::QueuedConnection);
 
     if(ui->binRadio->isChecked())
-        m_future = QtConcurrent::run(this, &GraphExport::generateBin);
+        m_future = QtConcurrent::run([this]() { return generateBin(); });
     else
-        m_future = QtConcurrent::run(this, &GraphExport::generateCSVByte);
+        m_future = QtConcurrent::run([this]() { return generateCSVByte(); });
     m_watcher.setFuture(m_future);
 
     QEventLoop ev(this);

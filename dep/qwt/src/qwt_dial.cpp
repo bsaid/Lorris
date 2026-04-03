@@ -316,7 +316,7 @@ void QwtDial::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     if ( d_data->mode == QwtDial::RotateScale )
@@ -832,7 +832,7 @@ void QwtDial::changeEvent( QEvent *event )
 void QwtDial::wheelEvent( QWheelEvent *event )
 {
     const QRegion region( innerRect(), QRegion::Ellipse );
-    if ( region.contains( event->pos() ) )
+    if ( region.contains( event->position().toPoint() ) )
         QwtAbstractSlider::wheelEvent( event );
 }
 

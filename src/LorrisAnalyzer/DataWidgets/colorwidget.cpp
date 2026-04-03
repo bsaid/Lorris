@@ -478,7 +478,7 @@ void ColorDisplay::paintEvent(QPaintEvent *ev)
             continue;
 
         QString str = QString::number(m_color[i]);
-        int w = fontMetrics().width(str);
+        int w = fontMetrics().horizontalAdvance(str);
         baseline.rx() = start + thrd*i + (thrd - w)/2;
 
         path.addText(baseline, font(), str);

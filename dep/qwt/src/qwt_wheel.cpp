@@ -16,7 +16,7 @@
 #include <qstyle.h>
 #include <qstyleoption.h>
 #include <qapplication.h>
-#include <qdatetime.h>
+#include <qelapsedtimer.h>
 
 #if QT_VERSION < 0x040601
 #define qFabs(x) ::fabs(x)
@@ -75,7 +75,7 @@ public:
 
     // for the flying wheel effect
     int timerId;
-    QTime time;
+    QElapsedTimer time;
     double speed;
     double mouseValue;
     double flyingValue;
@@ -169,13 +169,13 @@ void QwtWheel::mousePressEvent( QMouseEvent *event )
 {
     stopFlying();
 
-    d_data->isScrolling = wheelRect().contains( event->pos() );
+    d_data->isScrolling = wheelRect().contains( event->position().toPoint() );
 
     if ( d_data->isScrolling )
     {
         d_data->time.start();
         d_data->speed = 0.0;
-        d_data->mouseValue = valueAt( event->pos() );
+        d_data->mouseValue = valueAt( event->position().toPoint() );
         d_data->mouseOffset = d_data->mouseValue - d_data->value;
         d_data->pendingValueChanged = false;
 
@@ -195,7 +195,7 @@ void QwtWheel::mouseMoveEvent( QMouseEvent *event )
     if ( !d_data->isScrolling )
         return;
 
-    double mouseValue = valueAt( event->pos() );
+    double mouseValue = valueAt( event->position().toPoint() );
 
     if ( d_data->mass > 0.0 )
     {
@@ -328,7 +328,7 @@ void QwtWheel::timerEvent( QTimerEvent *event )
 */
 void QwtWheel::wheelEvent( QWheelEvent *event )
 {
-    if ( !wheelRect().contains( event->pos() ) )
+    if ( !wheelRect().contains( event->position().toPoint() ) )
     {
         event->ignore();
         return;
@@ -346,12 +346,12 @@ void QwtWheel::wheelEvent( QWheelEvent *event )
     {
         // one page regardless of delta
         increment = d_data->singleStep * d_data->pageStepCount;
-        if ( event->delta() < 0 )
+        if ( event->angleDelta().y() < 0 )
             increment = -increment;
     }
     else
     {
-        const int numSteps = event->delta() / 120;
+        const int numSteps = event->angleDelta().y() / 120;
         increment = d_data->singleStep * numSteps;
     }
 
@@ -733,7 +733,7 @@ void QwtWheel::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     qDrawShadePanel( &painter, 
@@ -946,7 +946,7 @@ int QwtWheel::wheelWidth() const
 QSize QwtWheel::sizeHint() const
 {
     const QSize hint = minimumSizeHint();
-    return hint.expandedTo( QApplication::globalStrut() );
+    return hint;
 }
 
 /*!

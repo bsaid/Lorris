@@ -706,7 +706,7 @@ void TabBar::mouseMoveEvent(QMouseEvent *event)
     map.fill(Qt::transparent);
 
     QStylePainter p(&map, this);
-    p.initFrom(this);
+    QStyleOption opt; opt.initFrom(this);
     p.drawItemPixmap(QRect(0, tab.rect.height()-5, wMap.width(), wMap.height()), 0, wMap);
 
     tab.rect.moveTopLeft(QPoint(0, 0));
