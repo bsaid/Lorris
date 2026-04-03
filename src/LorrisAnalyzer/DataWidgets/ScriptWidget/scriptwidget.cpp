@@ -9,8 +9,12 @@
 #include <QLineEdit>
 
 #include "scriptwidget.h"
+#include "scriptstorage.h"
 #include "scripteditor.h"
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include "engines/qtscriptengine.h"
+#endif
+#include "engines/scriptengine.h"
 #include "../../../ui/terminal.h"
 #include "../../widgetarea.h"
 

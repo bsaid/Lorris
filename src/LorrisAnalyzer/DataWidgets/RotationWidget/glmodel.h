@@ -12,7 +12,11 @@
 #include <QVector4D>
 #include <QVector3D>
 #include <QString>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QOpenGLFunctions>
+#else
 #include <QGLFunctions>
+#endif
 #include <utility>
 
 namespace GLUtils {

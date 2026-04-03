@@ -5,7 +5,11 @@
 **    See README and COPYING
 ***********************************************/
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QtQml/qjsengine.h>
+#else
 #include <QScriptEngine>
+#endif
 #include "formulaevaluation.h"
 #include "../ui/formuladialog.h"
 
@@ -39,7 +43,11 @@ void FormulaEvaluation::setFormula(const QString &formula)
         m_formula.replace("%n", "%1");
 
         if(!m_script_eng)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            m_script_eng = new QJSEngine(this);
+#else
             m_script_eng = new QScriptEngine(this);
+#endif
     }
 }
 
@@ -66,6 +74,23 @@ QVariant FormulaEvaluation::evaluate(const QString& val)
         return QVariant();
 
     QString exp = m_formula.arg(val);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QJSValue res = m_script_eng->evaluate(exp);
+    if(!res.isError())
+    {
+        if(m_error)
+        {
+            m_error = false;
+            emit setError(false);
+        }
+        return res.toVariant();
+    }
+    else
+    {
+        m_error = true;
+        emit setError(true, res.toString());
+    }
+#else
     QScriptValue res = m_script_eng->evaluate(exp);
 
     if(!m_script_eng->hasUncaughtException())
@@ -84,5 +109,6 @@ QVariant FormulaEvaluation::evaluate(const QString& val)
         m_error = true;
         emit setError(true, m_script_eng->uncaughtException().toString());
     }
+#endif
     return QVariant();
 }

@@ -9,7 +9,12 @@
 #include <QTextStream>
 #include <QStringList>
 #include <QDir>
+#include <QRegularExpression>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QOpenGLFunctions>
+#else
 #include <QGLFunctions>
+#endif
 
 #include "objfileloader.h"
 #include "../../../misc/utils.h"
@@ -68,7 +73,7 @@ bool ObjFileLoader::load(const QString& file, std::vector<GLModel*>& modelList)
         if(line.startsWith('#'))
             continue;
 
-        QStringList parts = line.split(' ', QString::SkipEmptyParts);
+        QStringList parts = line.split(' ', Qt::SkipEmptyParts);
         if(parts.size() < 2)
             continue;
 
@@ -250,17 +255,18 @@ bool ObjFileLoader::loadFace(const QStringList &parts, polygonFace *f, int verte
     if(parts.size() < 4)
         return false;
 
-    static const QRegExp typeExp[] =
+    static const QRegularExpression typeExp[] =
     {
-        QRegExp("^[0-9]+$"),               // 0 - v1
-        QRegExp("^[0-9]+/[0-9]+$"),        // 1 - v1/vt1
-        QRegExp("^[0-9]+/[0-9]+/[0-9]+$"), // 2 - v1/vt1/vn1
-        QRegExp("^[0-9]+//[0-9]+$"),       // 3 - v1//vn1
+        QRegularExpression("^[0-9]+$"),               // 0 - v1
+        QRegularExpression("^[0-9]+/[0-9]+$"),        // 1 - v1/vt1
+        QRegularExpression("^[0-9]+/[0-9]+/[0-9]+$"), // 2 - v1/vt1/vn1
+        QRegularExpression("^[0-9]+//[0-9]+$"),       // 3 - v1//vn1
     };
 
     int type = -1;
     for(quint32 i = 0; type == -1 && i < sizeof_array(typeExp); ++i)
-        if(typeExp[i].exactMatch(parts[1]))
+        if(typeExp[i].match(parts[1]).hasMatch() &&
+           typeExp[i].match(parts[1]).capturedLength() == parts[1].length())
             type = i;
 
     if(type == -1)
@@ -283,7 +289,7 @@ bool ObjFileLoader::loadFace(const QStringList &parts, polygonFace *f, int verte
             }
             case 1:
             {
-                QStringList split = parts[i].split('/', QString::SkipEmptyParts);
+                QStringList split = parts[i].split('/', Qt::SkipEmptyParts);
                 if(split.size() != 2)
                     break;
 
@@ -295,7 +301,7 @@ bool ObjFileLoader::loadFace(const QStringList &parts, polygonFace *f, int verte
             }
             case 2:
             {
-                QStringList split = parts[i].split('/', QString::SkipEmptyParts);
+                QStringList split = parts[i].split('/', Qt::SkipEmptyParts);
                 if(split.size() != 3)
                     break;
 
@@ -309,7 +315,7 @@ bool ObjFileLoader::loadFace(const QStringList &parts, polygonFace *f, int verte
             }
             case 3:
             {
-                QStringList split = parts[i].split("//", QString::SkipEmptyParts);
+                QStringList split = parts[i].split("//", Qt::SkipEmptyParts);
                 if(split.size() != 2)
                     break;
 

@@ -395,7 +395,9 @@ ScriptFilterCondition::ScriptFilterCondition(int engine) : FilterCondition(COND_
                   "function dataPass(data, dev, cmd) {\n"
                   "    return false;\n"
                   "}\n");
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     m_engine.pushContext();
+#endif
 }
 
 void ScriptFilterCondition::setScript(const QString &script)
@@ -403,6 +405,7 @@ void ScriptFilterCondition::setScript(const QString &script)
     m_error.clear();
     m_script = script;
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     m_engine.popContext();
     QScriptContext *ctx = m_engine.pushContext();
 
@@ -432,10 +435,14 @@ void ScriptFilterCondition::setScript(const QString &script)
         m_func = QScriptValue();
         return;
     }
+#else
+    m_error = QObject::tr("Script filter not supported in Qt6 build.");
+#endif
 }
 
 bool ScriptFilterCondition::isOkay(analyzer_data *data)
 {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if(!m_func.isFunction())
         return false;
 
@@ -457,6 +464,10 @@ bool ScriptFilterCondition::isOkay(analyzer_data *data)
 
     QScriptValue val = m_func.call(QScriptValue(), args);
     return val.toBool();
+#else
+    Q_UNUSED(data);
+    return false;
+#endif
 }
 
 QString ScriptFilterCondition::getDesc() const
