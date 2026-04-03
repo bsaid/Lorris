@@ -850,7 +850,7 @@ void DataWidget::setUseErrorLabel(bool use)
 
 void DataWidget::blinkErrorLabel()
 {
-    if(!m_error_label->pixmap() || m_error_label->pixmap()->isNull())
+    if(!m_error_label->pixmap() || m_error_label->pixmap().isNull())
     {
         static const QPixmap pixmap = QIcon(":/actions/red-cross").pixmap(16, 16);
         m_error_label->setPixmap(pixmap);

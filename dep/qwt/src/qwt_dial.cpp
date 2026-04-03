@@ -690,12 +690,7 @@ QSize QwtDial::sizeHint() const
         sh = qCeil( scaleDraw()->extent( font() ) );
 
     const int d = 6 * sh + 2 * lineWidth();
-
-    QSize hint( d, d ); 
-    if ( !isReadOnly() )
-        hint = hint.expandedTo( QApplication::globalStrut() );
-
-    return hint;
+    return QSize( d, d );
 }
 
 /*!
