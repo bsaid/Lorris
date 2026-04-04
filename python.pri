@@ -1,16 +1,16 @@
-python {
-    unix {
-        LIBS += $$system(pkg-config --libs python-$${PYTHON_VERSION} --silence-errors)
-        QMAKE_CXXFLAGS += $$system(pkg-config --cflags python-$${PYTHON_VERSION} --silence-errors)
-    }
-    win32 {
-        INCLUDEPATH += "$$PWD/dep/python2.7/"
-        tmp_cnt = $$find(QMAKE_CC, "x86_64")
-        count(tmp_cnt, 1) {
-            LIBS += -L"$$PWD/dep/python2.7/lib64/" -lpython27
-            DEFINES += MS_WIN64
-        } else {
-            LIBS += -L"$$PWD/dep/python2.7/lib/" -lpython27
-        }
-    }
+# Python 3 is always required
+unix {
+    # Use helper script to extract Python include path (avoids qmake shell quoting issues)
+    PY_INCDIR = $$system($$PWD/get_python_inc.sh)
+    INCLUDEPATH += $$PY_INCDIR
+
+    # Get linker flags
+    PY_LIBS = $$system(python3-config --ldflags --embed 2>/dev/null)
+    LIBS += $$PY_LIBS
+}
+win32 {
+    # Update PYTHON_HOME to point to your Python 3 installation
+    isEmpty(PYTHON_HOME): PYTHON_HOME = "C:/Python3"
+    INCLUDEPATH += "$$PYTHON_HOME/include"
+    LIBS += -L"$$PYTHON_HOME/libs" -lpython3
 }

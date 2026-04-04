@@ -3,6 +3,9 @@
 # -------------------------------------------------
 include(../config.pri)
 
+# Python 3 is always required
+CONFIG += python
+
 greaterThan(QT_MAJOR_VERSION, 4) {
     QT += widgets concurrent uitools
 } else {
@@ -10,9 +13,7 @@ greaterThan(QT_MAJOR_VERSION, 4) {
 }
 
 QT += gui core network
-lessThan(QT_MAJOR_VERSION, 6): QT += script
 greaterThan(QT_MAJOR_VERSION, 5) {
-    QT += qml
     CONFIG += c++17
 }
 
@@ -322,17 +323,6 @@ HEADERS += ui/mainwindow.h \
     LorrisProxy/udpserver.h \
     LorrisProxy/server.h
 
-lessThan(QT_MAJOR_VERSION, 6) {
-    SOURCES += \
-        ../dep/qscriptsyntaxhighlighter.cpp \
-        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.cpp \
-        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.cpp
-    HEADERS += \
-        ../dep/qscriptsyntaxhighlighter_p.h \
-        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.h \
-        LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.h
-}
-
 FORMS += \
     LorrisAnalyzer/sourcedialog.ui \
     LorrisAnalyzer/lorrisanalyzer.ui \
@@ -382,24 +372,14 @@ OTHER_FILES += \
     shared/fusedesc.txt \
     shared/chipdefs.txt \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/snake.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/snake.js \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/default.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/default.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/slider.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/slider.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/canvas.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/canvas.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/graph.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/graph.py \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/joystick.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/joystick.js \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/terminal.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/terminal.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/input.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/input.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/rotation.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/rotation.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/controls.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/controls.py
 
 PRECOMPILED_HEADER  = pch.h
