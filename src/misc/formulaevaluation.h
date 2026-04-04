@@ -10,14 +10,6 @@
 
 #include <QObject>
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-// Forward declare to avoid needing QtQml framework header
-class QJSEngine;
-class QJSValue;
-#else
-class QScriptEngine;
-#endif
-
 class FormulaEvaluation : public QObject
 {
     Q_OBJECT
@@ -29,7 +21,7 @@ public:
     FormulaEvaluation(QObject *parent = NULL);
 
     QVariant evaluate(const QString& val);
-    bool isActive() const { return m_script_eng != NULL; }
+    bool isActive() const { return m_active; }
 
 public slots:
     void setFormula(const QString& formula);
@@ -37,12 +29,8 @@ public slots:
     void showFormulaDialog();
 
 private:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    QJSEngine *m_script_eng;
-#else
-    QScriptEngine *m_script_eng;
-#endif
-    QString m_formula;
+    QString m_formula;   // stored with %1 placeholder
+    bool m_active;
     bool m_error;
 };
 #endif // FORMULAEVALUATION_H
