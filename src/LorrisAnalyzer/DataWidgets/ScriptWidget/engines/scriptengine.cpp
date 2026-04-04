@@ -5,9 +5,7 @@
 **    See README and COPYING
 ***********************************************/
 
-#ifdef WITH_PYTHON
-    #include "pythonengine.h"
-#endif
+#include "pythonengine.h"
 
 #include <QTimer>
 
@@ -16,10 +14,6 @@
 #include "scriptengine.h"
 #include "../scriptstorage.h"
 #include "../scriptwidget.h"
-
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include "qtscriptengine.h"
-#endif
 
 ScriptEngine::ScriptEngine(WidgetArea *area, quint32 w_id, ScriptWidget *parent) :
     QObject(parent)
@@ -37,11 +31,7 @@ ScriptEngine::~ScriptEngine()
 
 QStringList ScriptEngine::getEngineList()
 {
-#ifdef WITH_PYTHON
-    static const QStringList list = (QStringList() << "QtScript" << "Python 2.7");
-#else
-    static const QStringList list = (QStringList() << "QtScript");
-#endif
+    static const QStringList list = (QStringList() << "Python 3");
     return list;
 }
 
@@ -49,12 +39,7 @@ ScriptEngine *ScriptEngine::getEngine(int idx, WidgetArea *area, quint32 w_id, S
 {
     switch(idx)
     {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        case ENGINE_QTSCRIPT: return new QtScriptEngine(area, w_id, parent);
-#endif
-#ifdef WITH_PYTHON
         case ENGINE_PYTHON: return new PythonEngine(area, w_id, parent);
-#endif
     }
     return NULL;
 }
