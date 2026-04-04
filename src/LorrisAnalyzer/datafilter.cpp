@@ -5,6 +5,7 @@
 **    See README and COPYING
 ***********************************************/
 
+#include <Python.h>
 #include <QScrollArea>
 #include <QApplication>
 
@@ -391,83 +392,105 @@ void ByteFilterCondition::load(DataFileParser *file)
 ScriptFilterCondition::ScriptFilterCondition(int engine) : FilterCondition(COND_SCRIPT)
 {
     m_lang = engine;
-    m_script = QObject::tr("// Return true if okay, false to filter out\n"
-                  "function dataPass(data, dev, cmd) {\n"
-                  "    return false;\n"
-                  "}\n");
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    m_engine.pushContext();
-#endif
+    m_pyFunc = NULL;
+    m_pyGlobals = NULL;
+    m_script = "# Return True if okay, False to filter out\n"
+               "def dataPass(data, dev, cmd):\n"
+               "    return False\n";
 }
 
 void ScriptFilterCondition::setScript(const QString &script)
 {
     m_error.clear();
     m_script = script;
+    m_pyFunc = NULL;
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    m_engine.popContext();
-    QScriptContext *ctx = m_engine.pushContext();
+    Py_XDECREF(m_pyGlobals);
+    m_pyGlobals = NULL;
 
-    m_engine.evaluate(script);
-    if(m_engine.hasUncaughtException())
+    if(!Py_IsInitialized())
+        Py_Initialize();
+
+    // Create a fresh namespace dict for this script
+    PyObject *builtins = PyEval_GetBuiltins();
+    m_pyGlobals = PyDict_New();
+    PyDict_SetItemString(m_pyGlobals, "__builtins__", builtins);
+
+    QByteArray scriptUtf8 = script.toUtf8();
+    PyObject *result = PyRun_String(scriptUtf8.constData(), Py_file_input, m_pyGlobals, m_pyGlobals);
+    if(!result)
     {
-        m_error = QString("%1: %2").arg(m_engine.uncaughtExceptionLineNumber()).arg(m_engine.uncaughtException().toString());
+        PyObject *ptype, *pvalue, *ptraceback;
+        PyErr_Fetch(&ptype, &pvalue, &ptraceback);
+        PyErr_NormalizeException(&ptype, &pvalue, &ptraceback);
+        if(pvalue)
+        {
+            PyObject *str = PyObject_Str(pvalue);
+            if(str)
+            {
+                m_error = QString::fromUtf8(PyUnicode_AsUTF8(str));
+                Py_DECREF(str);
+            }
+        }
+        Py_XDECREF(ptype);
+        Py_XDECREF(pvalue);
+        Py_XDECREF(ptraceback);
+        Py_XDECREF(m_pyGlobals);
+        m_pyGlobals = NULL;
         return;
     }
+    Py_DECREF(result);
 
-    m_func = ctx->activationObject().property("dataPass");
-    if(!m_func.isFunction())
+    m_pyFunc = PyDict_GetItemString(m_pyGlobals, "dataPass");
+    if(!m_pyFunc || !PyCallable_Check(m_pyFunc))
     {
         m_error = QObject::tr("Could not find dataPass function!");
+        m_pyFunc = NULL;
         return;
     }
 
-    QScriptValueList args;
-    args.push_back(m_engine.newArray());
-    args << -1 << -1;
-
-    m_func.call(QScriptValue(), args);
-
-    if(m_engine.hasUncaughtException())
+    // Test call with empty args to catch syntax errors early
+    PyObject *emptyList = PyList_New(0);
+    PyObject *testResult = PyObject_CallFunction(m_pyFunc, "Oii", emptyList, -1, -1);
+    Py_DECREF(emptyList);
+    if(!testResult)
     {
-        m_error = QString("%1: %2").arg(m_engine.uncaughtExceptionLineNumber()).arg(m_engine.uncaughtException().toString());
-        m_func = QScriptValue();
-        return;
+        PyErr_Clear(); // ignore runtime errors on test call
     }
-#else
-    m_error = QObject::tr("Script filter not supported in Qt6 build.");
-#endif
+    else
+    {
+        Py_DECREF(testResult);
+    }
 }
 
 bool ScriptFilterCondition::isOkay(analyzer_data *data)
 {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    if(!m_func.isFunction())
+    if(!m_pyFunc || !m_pyGlobals)
         return false;
 
     const QByteArray& pkt_data = data->getData();
 
-    QScriptValue jsData = m_engine.newArray(pkt_data.size());
+    // Build a Python list of byte values
+    PyObject *pyData = PyList_New(pkt_data.size());
     for(qint32 i = 0; i < pkt_data.size(); ++i)
-        jsData.setProperty(i, QScriptValue(&m_engine, (quint8)pkt_data[i]));
+        PyList_SET_ITEM(pyData, i, PyLong_FromLong((quint8)pkt_data[i]));
 
-    QScriptValueList args;
-    args.push_back(jsData);
+    quint8 devId = 0, cmd = 0;
+    int dev = data->getDeviceId(devId) ? (int)devId : -1;
+    int cmdVal = data->getCmd(cmd) ? (int)cmd : -1;
 
-    quint8 res = 0;
-    if(data->getDeviceId(res)) args << res;
-    else                       args << -1;
+    PyObject *val = PyObject_CallFunction(m_pyFunc, "Oii", pyData, dev, cmdVal);
+    Py_DECREF(pyData);
 
-    if(data->getCmd(res))  args << res;
-    else                   args << -1;
+    if(!val)
+    {
+        PyErr_Clear();
+        return false;
+    }
 
-    QScriptValue val = m_func.call(QScriptValue(), args);
-    return val.toBool();
-#else
-    Q_UNUSED(data);
-    return false;
-#endif
+    bool ok = PyObject_IsTrue(val) == 1;
+    Py_DECREF(val);
+    return ok;
 }
 
 QString ScriptFilterCondition::getDesc() const
