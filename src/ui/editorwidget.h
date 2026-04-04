@@ -27,8 +27,7 @@ enum editors
 
 enum EditorHighlight
 {
-    HIGHLIGHT_JSCRIPT  = 0,
-    HIGHLIGHT_PYTHON
+    HIGHLIGHT_PYTHON = 0
 };
 
 class EditorWidget : public QObject

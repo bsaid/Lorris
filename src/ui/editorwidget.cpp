@@ -8,9 +8,6 @@
 #include <QComboBox>
 #include <QPlainTextEdit>
 #include <QScrollBar>
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include <qscriptsyntaxhighlighter_p.h>
-#endif
 #include <QPainter>
 #include <QHBoxLayout>
 
@@ -107,13 +104,6 @@ void EditorWidgetLorris::setHighlighter(EditorHighlight lang)
     delete m_highlighter;
     switch(lang)
     {
-        case HIGHLIGHT_JSCRIPT:
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-            m_highlighter = new QScriptSyntaxHighlighter(m_edit->document());
-#else
-            m_highlighter = NULL;
-#endif
-            break;
         case HIGHLIGHT_PYTHON:
             m_highlighter = new PythonHighlighter(m_edit->document());
             break;
@@ -196,7 +186,6 @@ void LineNumber::paintEvent(QPaintEvent */*event*/)
 #ifdef USE_QSCI
 
 #include <Qsci/qsciscintilla.h>
-#include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qscilexerpython.h>
 
 #include <QShortcut>
@@ -280,13 +269,6 @@ void EditorWidgetQSci::setHighlighter(EditorHighlight lang)
 
     switch(lang)
     {
-        case HIGHLIGHT_JSCRIPT: {
-            m_editor->setLexer(new QsciLexerJavaScript);
-            QFont monospace = Utils::getMonospaceFont(10);
-            m_editor->lexer()->setDefaultFont(monospace);
-            m_editor->lexer()->setFont(monospace);
-            break;
-        }
         case HIGHLIGHT_PYTHON: {
             m_editor->setLexer(new QsciLexerPython);
             QFont monospace = Utils::getMonospaceFont(10);
