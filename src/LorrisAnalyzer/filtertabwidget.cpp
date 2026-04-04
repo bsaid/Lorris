@@ -372,13 +372,13 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Filter
     m_scriptEditor = EditorWidget::getEditor(sConfig.get(CFG_QUINT32_SCRIPTEDITOR_TYPE), this);
     if(!m_scriptEditor)
         m_scriptEditor = EditorWidget::getEditor(EDITOR_INTERNAL, this);
-    m_scriptEditor->setHighlighter(HIGHLIGHT_JSCRIPT);
+    m_scriptEditor->setHighlighter(HIGHLIGHT_PYTHON);
     ui->condGrid->addWidget(m_scriptEditor->getWidget(), ui->condGrid->rowCount()-2, 0, 1, 2);
 
     m_jsonEditor = EditorWidget::getEditor(sConfig.get(CFG_QUINT32_SCRIPTEDITOR_TYPE), this);
     if(!m_jsonEditor)
         m_jsonEditor = EditorWidget::getEditor(EDITOR_INTERNAL, this);
-    m_jsonEditor->setHighlighter(HIGHLIGHT_JSCRIPT);
+    m_jsonEditor->setHighlighter(HIGHLIGHT_PYTHON);
     ui->jsonPageLayout->insertWidget(0, m_jsonEditor->getWidget(), 1);
 
     setCondVisibility(COND_MAX);
