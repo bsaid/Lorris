@@ -5,9 +5,6 @@
 **    See README and COPYING
 ***********************************************/
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include "ScriptWidget/engines/qtscriptengine.h"
-#endif
 #include "ScriptWidget/engines/scriptengine.h"
 #include "terminalwidget.h"
 
@@ -25,12 +22,7 @@ void TerminalWidget::setUp(Storage *storage)
 {
     ScriptWidget::setUp(storage);
 
-    static const QString append[ENGINE_MAX] = {
-        "js", // ENGINE_QTSCRIPT
-        "py"  // ENGINE_PYTHON
-    };
-
-    QFile f(":/examples/terminal." + append[m_engine_type]);
+    QFile f(":/examples/terminal.py");
     if(!f.open(QIODevice::ReadOnly))
         return;
 
