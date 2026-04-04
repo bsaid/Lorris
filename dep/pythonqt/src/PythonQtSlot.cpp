@@ -465,7 +465,7 @@ meth_get__doc__(PythonQtSlotFunctionObject * m, void * /*closure*/)
     if (i!=1) {
       doc += ", ";
     }
-    doc += QString('a' + i-1);
+    doc += QByteArray(1, char('a' + i-1));
   }
   doc += ")";
   QByteArray pyReturnType;

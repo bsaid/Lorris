@@ -8,11 +8,9 @@
 #ifndef DATAFILTER_H
 #define DATAFILTER_H
 
+#include <Python.h>
 #include <QString>
 #include <vector>
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include <QScriptEngine>
-#endif
 
 #include "../misc/datafileparser.h"
 #include "packet.h"
@@ -139,10 +137,8 @@ public:
 private:
     QString m_script;
     int m_lang;
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QScriptEngine m_engine;
-    QScriptValue m_func;
-#endif
+    PyObject *m_pyFunc;   // borrowed ref to compiled dataPass callable (or NULL)
+    PyObject *m_pyGlobals; // dict owning the script's namespace
     QString m_error;
 };
 
