@@ -5,7 +5,10 @@
 **    See README and COPYING
 ***********************************************/
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include "ScriptWidget/engines/qtscriptengine.h"
+#endif
+#include "ScriptWidget/engines/scriptengine.h"
 #include "terminalwidget.h"
 
 #include "../../ui/terminal.h"

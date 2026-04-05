@@ -6,6 +6,7 @@
 ***********************************************/
 
 #include <QIntValidator>
+#include <QRegularExpression>
 #include <QDoubleValidator>
 #include <math.h>
 #include <float.h>
@@ -265,7 +266,7 @@ void SliderWidget::parseMinMax(bool isMax, const QString& text)
 
 QString SliderWidget::fixValueToInt(const QString& val)
 {
-    int idx = val.indexOf(QRegExp("[\\.,]"));
+    int idx = val.indexOf(QRegularExpression("[\\.,]"));
     if(idx != -1)
         return val.left(idx);
     return val;

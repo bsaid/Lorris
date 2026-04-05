@@ -10,7 +10,9 @@
 
 #include <QString>
 #include <vector>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QScriptEngine>
+#endif
 
 #include "../misc/datafileparser.h"
 #include "packet.h"
@@ -137,8 +139,10 @@ public:
 private:
     QString m_script;
     int m_lang;
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QScriptEngine m_engine;
     QScriptValue m_func;
+#endif
     QString m_error;
 };
 

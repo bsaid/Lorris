@@ -76,7 +76,7 @@ static bool checkArgs(const QStringList& args, QStringList& openFiles, QString& 
         }
         else
         {
-            QStringList parts = args[i].split(".", QString::SkipEmptyParts);
+            QStringList parts = args[i].split(".", Qt::SkipEmptyParts);
 
             if(parts.empty())
                continue;

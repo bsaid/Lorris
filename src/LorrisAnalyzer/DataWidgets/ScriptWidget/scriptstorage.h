@@ -10,7 +10,9 @@
 
 #include <QObject>
 #include <QHash>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QScriptValue>
+#endif
 #include <QVariantList>
 
 class DataFileParser;

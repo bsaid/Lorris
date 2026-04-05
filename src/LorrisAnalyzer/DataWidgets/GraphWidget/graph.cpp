@@ -179,7 +179,8 @@ void Graph::mouseDoubleClickEvent(QMouseEvent *event)
 
 void Graph::wheelEvent(QWheelEvent *event)
 {
-    int axis = getAxisOnPos(event->pos());
+    QPoint evPos = event->position().toPoint();
+    int axis = getAxisOnPos(evPos);
     if(axis == -1)
         return;
 
@@ -191,9 +192,9 @@ void Graph::wheelEvent(QWheelEvent *event)
         diff = 1;
 
     float exp = (event->modifiers() & Qt::ShiftModifier) ? 0.01 : 0.001;
-    double newDiff = fabs(diff + (diff*(exp *event->delta())));
+    double newDiff = fabs(diff + (diff*(exp * event->angleDelta().y())));
 
-    double pct = getAxisPosPct(axis, event->pos());
+    double pct = getAxisPosPct(axis, evPos);
     double newMax = (max - diff*(1-pct)) + newDiff*(1-pct);
     double newMin = (min + diff*pct) - newDiff*pct;
 
@@ -454,7 +455,8 @@ void Panner::moveAxes(int dx, int dy)
 
 void Magnifier::widgetWheelEvent(QWheelEvent *e)
 {
-    QWheelEvent modEv(e->pos(), -e->delta(), e->buttons(), e->modifiers(), e->orientation());
+    QWheelEvent modEv(e->position(), e->globalPosition(), e->pixelDelta(), -e->angleDelta(),
+                      e->buttons(), e->modifiers(), e->phase(), e->inverted());
     QwtPlotMagnifier::widgetWheelEvent(&modEv);
 }
 

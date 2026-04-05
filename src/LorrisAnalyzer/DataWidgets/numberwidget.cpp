@@ -13,7 +13,9 @@
 #include <QMenu>
 #include <QSignalMapper>
 #include <QStringBuilder>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QScriptEngine>
+#endif
 
 #include "numberwidget.h"
 #include "../../ui/floatinginputdialog.h"

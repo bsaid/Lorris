@@ -84,7 +84,7 @@ void StatusWidget::saveWidgetInfo(DataFileParser *file)
     // states
     file->writeBlockIdentifier("statusWStatesV2");
     file->writeVal((quint32)m_states.size());
-    for(QLinkedList<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
+    for(std::list<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
     {
         file->writeVal((*itr).id);
         file->writeVal((*itr).mask);
@@ -115,7 +115,7 @@ void StatusWidget::loadWidgetInfo(DataFileParser *file)
     bool hasStatesV2 = !hasStates ? file->seekToNextBlock("statusWStatesV2", BLOCK_WIDGET) : false;
     if(hasStates || hasStatesV2)
     {
-        while(!m_states.isEmpty())
+        while(!m_states.empty())
             removeStatus(m_states.front().id,  m_states.front().mask);
 
         quint32 count = file->readVal<quint32>();
@@ -139,7 +139,7 @@ void StatusWidget::loadWidgetInfo(DataFileParser *file)
         m_lastVal = val+1;
         setValue(val);
 
-        m_emptyLabel->setVisible(m_states.isEmpty());
+        m_emptyLabel->setVisible(m_states.empty());
     }
 
     // unk state
@@ -175,7 +175,7 @@ void StatusWidget::addStatus(quint64 id, bool mask, const QString &text, const Q
 
 void StatusWidget::addStatus(const status &s)
 {
-    if(m_states.isEmpty())
+    if(m_states.empty())
     {
         m_emptyLabel->hide();
         m_states.push_back(s);
@@ -183,7 +183,7 @@ void StatusWidget::addStatus(const status &s)
     }
     else
     {
-        for(QLinkedList<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
+        for(std::list<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
         {
             if((*itr).id == s.id && (*itr).mask == s.mask)
             {
@@ -198,7 +198,7 @@ void StatusWidget::addStatus(const status &s)
 void StatusWidget::removeStatus(quint64 id, bool mask)
 {
     bool active = false;
-    for(QLinkedList<status*>::iterator itr = m_active.begin(); itr != m_active.end(); ++itr)
+    for(std::list<status*>::iterator itr = m_active.begin(); itr != m_active.end(); ++itr)
     {
         if((*itr)->id == id && (*itr)->mask == mask)
         {
@@ -208,7 +208,7 @@ void StatusWidget::removeStatus(quint64 id, bool mask)
         }
     }
 
-    for(QLinkedList<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
+    for(std::list<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
     {
         if((*itr).id == id && (*itr).mask == mask)
         {
@@ -217,9 +217,9 @@ void StatusWidget::removeStatus(quint64 id, bool mask)
         }
     }
 
-    if(m_states.isEmpty())
+    if(m_states.empty())
     {
-        Q_ASSERT(m_active.isEmpty() || m_curUnknown);
+        Q_ASSERT(m_active.empty() || m_curUnknown);
 
         m_emptyLabel->show();
         updateLabels();
@@ -239,13 +239,13 @@ void StatusWidget::setValue(quint64 id, bool force)
 
     m_active.clear();
 
-    for(QLinkedList<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
+    for(std::list<status>::iterator itr = m_states.begin(); itr != m_states.end(); ++itr)
     {
         if((!(*itr).mask && (*itr).id == id) || ((*itr).mask && (id & (*itr).id)))
             m_active.push_back(&(*itr));
     }
 
-    m_curUnknown = m_active.isEmpty();
+    m_curUnknown = m_active.empty();
     if(m_curUnknown)
     {
         m_unknown.id = id;
@@ -259,7 +259,7 @@ void StatusWidget::updateUnknown()
 {
     if(!m_curUnknown)
         return;
-    if(m_active.isEmpty())
+    if(m_active.empty())
         m_active.push_back(&m_unknown);
     updateLabels();
 }
@@ -303,7 +303,7 @@ void StatusWidget::updateLabels()
         }
     }
 
-    QLinkedList<status*>::iterator sitr = m_active.begin();
+    std::list<status*>::iterator sitr = m_active.begin();
     std::vector<QLabel*>::iterator litr = m_labels.begin();
     for(; sitr != m_active.end(); ++sitr,++litr)
         setFromStatus(*sitr, *litr);
@@ -384,11 +384,11 @@ void StatusManager::updateItems()
     m_clrMap = new QSignalMapper(this);
     m_textClrMap = new QSignalMapper(this);
 
-    QLinkedList<StatusWidget::status>& states = widget()->states();
+    std::list<StatusWidget::status>& states = widget()->states();
 
     ui->table->setRowCount(states.size());
 
-    QLinkedList<StatusWidget::status>::iterator itr = states.begin();
+    std::list<StatusWidget::status>::iterator itr = states.begin();
     for(int rowItr = 0; itr != states.end(); ++itr,++rowItr)
     {
         m_rowVals.push_back(std::make_pair((*itr).id, (*itr).mask));
@@ -439,8 +439,8 @@ void StatusManager::textColorChanged(int row)
 
 StatusWidget::status *StatusManager::getStatus(quint64 val, bool mask)
 {
-    QLinkedList<StatusWidget::status>& states = widget()->states();
-    QLinkedList<StatusWidget::status>::iterator itr = states.begin();
+    std::list<StatusWidget::status>& states = widget()->states();
+    std::list<StatusWidget::status>::iterator itr = states.begin();
 
     for(; itr != states.end(); ++itr)
         if((*itr).id == val && (*itr).mask == mask)

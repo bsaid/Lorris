@@ -138,7 +138,7 @@ Q_SIGNALS:
 
 public:
     DraggableLabel(const QString & text, quint32 pos, bool drop = false,
-                   bool drag = false, LabelLayout *l = NULL, QWidget *parent = 0, Qt::WindowFlags = 0);
+                   bool drag = false, LabelLayout *l = NULL, QWidget *parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags());
     ~DraggableLabel();
 
     bool isHighligted() { return m_highlighted; }

@@ -14,7 +14,8 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QMovie>
-#include <QDesktopWidget>
+#include <QScreen>
+#include <QGuiApplication>
 #include <QApplication>
 
 #include "tooltipwarn.h"
@@ -92,7 +93,9 @@ void ToolTipWarn::showSpinner()
 
 void ToolTipWarn::toRightBottom()
 {
-    QDesktopWidget *desktop = qApp->desktop();
+    QScreen *desktop = QGuiApplication::screenAt(QCursor::pos());
+    if(!desktop)
+        desktop = QGuiApplication::primaryScreen();
     if(!desktop)
         return;
 
@@ -101,5 +104,5 @@ void ToolTipWarn::toRightBottom()
     QApplication::processEvents(); // to reorder layouts
 
     QRect rect = desktop->availableGeometry();
-    move(rect.width() - width() - 15, rect.height() - height() - 15);
+    move(rect.x() + rect.width() - width() - 15, rect.y() + rect.height() - height() - 15);
 }

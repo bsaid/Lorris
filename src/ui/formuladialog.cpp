@@ -5,7 +5,11 @@
 **    See README and COPYING
 ***********************************************/
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QtQml/QJSEngine>
+#else
 #include <QScriptEngine>
+#endif
 
 #include "formuladialog.h"
 #include "../misc/utils.h"
@@ -33,12 +37,21 @@ QString FormulaDialog::getFormula() const
 
 void FormulaDialog::accept()
 {
-    QScriptEngine eng;
-
     QString exp = ui->formula->text();
     exp.replace("%1", "%%1");
     exp.replace("%n", "%1");
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QJSEngine eng;
+    QJSValue res = eng.evaluate(exp.arg(10));
+    if(res.isError())
+    {
+        Utils::showErrorBox(tr("There is an error in the formula, following exception was thrown:\n\n%1")
+                            .arg(res.toString()));
+        return;
+    }
+#else
+    QScriptEngine eng;
     eng.evaluate(exp.arg(10));
     if(eng.hasUncaughtException())
     {
@@ -46,5 +59,6 @@ void FormulaDialog::accept()
                             .arg(eng.uncaughtException().toString()));
         return;
     }
+#endif
     QDialog::accept();
 }

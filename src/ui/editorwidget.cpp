@@ -8,7 +8,9 @@
 #include <QComboBox>
 #include <QPlainTextEdit>
 #include <QScrollBar>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <qscriptsyntaxhighlighter_p.h>
+#endif
 #include <QPainter>
 #include <QHBoxLayout>
 
@@ -57,7 +59,7 @@ EditorWidgetLorris::EditorWidgetLorris(QWidget *parent) : EditorWidget(parent)
 
     m_highlighter = NULL;
 
-    m_edit->setTabStopWidth(m_edit->fontMetrics().width(' ') * 4);
+    m_edit->setTabStopDistance(m_edit->fontMetrics().horizontalAdvance(' ') * 4);
 
 #ifdef Q_OS_MAC
     m_edit->setFont(Utils::getMonospaceFont(12));
@@ -106,7 +108,11 @@ void EditorWidgetLorris::setHighlighter(EditorHighlight lang)
     switch(lang)
     {
         case HIGHLIGHT_JSCRIPT:
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             m_highlighter = new QScriptSyntaxHighlighter(m_edit->document());
+#else
+            m_highlighter = NULL;
+#endif
             break;
         case HIGHLIGHT_PYTHON:
             m_highlighter = new PythonHighlighter(m_edit->document());
@@ -175,7 +181,7 @@ void LineNumber::paintEvent(QPaintEvent */*event*/)
         QString text;
         text.setNum(line+1);
 
-        int text_w = fontMetrics().width(text);
+        int text_w = fontMetrics().horizontalAdvance(text);
         if(m_last_w < text_w)
         {
             m_last_w = text_w;

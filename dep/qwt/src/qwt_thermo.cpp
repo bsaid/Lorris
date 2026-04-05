@@ -8,6 +8,8 @@
  *****************************************************************************/
 
 #include "qwt_thermo.h"
+#include <algorithm>
+#include <functional>
 #include "qwt_scale_engine.h"
 #include "qwt_scale_draw.h"
 #include "qwt_scale_map.h"
@@ -233,7 +235,7 @@ void QwtThermo::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     const QRect tRect = pipeRect();
@@ -559,9 +561,9 @@ void QwtThermo::drawLiquid(
         QVector<double> values = qwtTickList( scaleDraw()->scaleDiv() );
 
         if ( scaleMap.isInverting() )
-            qSort( values.begin(), values.end(), qGreater<double>() );
+            std::sort( values.begin(), values.end(), std::greater<double>() );
         else
-            qSort( values.begin(), values.end(), qLess<double>() );
+            std::sort( values.begin(), values.end(), std::less<double>() );
 
         int from;
         if ( !values.isEmpty() )
@@ -875,7 +877,7 @@ QSize QwtThermo::minimumSizeHint() const
 
     // finally add the margins
     int left, right, top, bottom;
-    getContentsMargins( &left, &top, &right, &bottom );
+    { const QMargins _cm = contentsMargins(); left = _cm.left(); top = _cm.top(); right = _cm.right(); bottom = _cm.bottom(); }
     w += left + right;
     h += top + bottom;
 

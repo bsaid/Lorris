@@ -76,7 +76,7 @@ void ShupitoConnection::descriptorChanged(ShupitoDesc const & desc)
             m_fwDetails.hw_minor = c->data[2];
             uint32_t fw_timestamp = c->data[3] | (c->data[4] << 8) | (c->data[5] << 16) | (c->data[6] << 24);
             m_fwDetails.fw_timestamp.setTimeSpec(Qt::UTC);
-            m_fwDetails.fw_timestamp.setTime_t(fw_timestamp);
+            m_fwDetails.fw_timestamp.setSecsSinceEpoch(fw_timestamp);
             m_fwDetails.fw_zone_offset = (int16_t)(c->data[7] | (c->data[8] << 8));
             m_fwDetails.fw_timestamp = m_fwDetails.fw_timestamp.addSecs(m_fwDetails.fw_zone_offset * 60);
 

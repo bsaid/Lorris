@@ -29,7 +29,9 @@
 #include <qclipboard.h>
 #include <qcolor.h>
 #include <qscrollbar.h>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <qtextcodec.h>
+#endif
 
 #include <QContextMenuEvent>
 #include <QDragEnterEvent>
@@ -538,12 +540,7 @@ void QsciScintillaBase::keyPressEvent(QKeyEvent *e)
         }
         else
         {
-            static QTextCodec *codec = 0;
-
-            if (!codec)
-                codec = QTextCodec::codecForName("ISO 8859-1");
-
-            enc_text = codec->fromUnicode(text);
+            enc_text = text.toLatin1();
         }
 
         sci->AddCharUTF(enc_text.data(), enc_text.length());
@@ -639,7 +636,7 @@ void QsciScintillaBase::mousePressEvent(QMouseEvent *e)
 
         sci->ButtonDown(pt, clickTime, shift, ctrl, alt);
     }
-    else if (e->button() == Qt::MidButton)
+    else if (e->button() == Qt::MiddleButton)
     {
         QClipboard *cb = QApplication::clipboard();
 

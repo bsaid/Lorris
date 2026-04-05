@@ -12,7 +12,7 @@
 #include <QtConcurrentRun>
 #include <QTimer>
 #include <QApplication>
-#include <QDesktopWidget>
+
 #include <QString>
 
 #include "datafileparser.h"
@@ -427,7 +427,7 @@ QByteArray DataFileBuilder::writeWithHeader(const QString& filename, QByteArray 
     QEventLoop ev;
     QObject::connect(m_watcher, SIGNAL(finished()), &ev, SLOT(quit()));
 
-    m_future = QtConcurrent::run(&DataFileBuilder::writeWithHeader_private, filename, data, compress, type);
+    m_future = QtConcurrent::run([filename, data, compress, type]() mutable { return DataFileBuilder::writeWithHeader_private(filename, data, compress, type); });
     m_watcher->setFuture(m_future);
 
     ProgressReporter reporter;
