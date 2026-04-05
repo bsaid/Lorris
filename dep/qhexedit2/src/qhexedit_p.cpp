@@ -898,7 +898,7 @@ void QHexEditPrivate::updateCursor()
 
 void QHexEditPrivate::adjust()
 {
-    _charWidth = fontMetrics().width(QLatin1Char('9'));
+    _charWidth = fontMetrics().horizontalAdvance(QLatin1Char('9'));
     _charHeight = fontMetrics().height();
 
     _xPosAdr = 0;
@@ -927,7 +927,7 @@ void QHexEditPrivate::ensureVisible()
 
 QVariant QHexEditPrivate::inputMethodQuery(Qt::InputMethodQuery query) const
 {
-    if(query == Qt::ImMicroFocus)
+    if(query == Qt::ImCursorRectangle)
     {
         QRect rect(_cursorX, _cursorY + _charHeight/2, 3, _charHeight/2 + 2);
         return QVariant::fromValue(rect);

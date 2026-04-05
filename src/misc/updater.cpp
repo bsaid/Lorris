@@ -14,7 +14,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QPushButton>
-#include <QDesktopWidget>
+
 #include <QtConcurrentRun>
 #include <QFuture>
 #include <QFutureWatcher>
@@ -81,7 +81,7 @@ UpdateCheckResult Updater::checkManifest()
         {
             s = rep->readLine();
 
-            QStringList parts = s.split(' ', QString::SkipEmptyParts);
+            QStringList parts = s.split(' ', Qt::SkipEmptyParts);
             if(parts.size() < 3 || !ver.contains(parts[0]))
                 continue;
 
@@ -96,7 +96,7 @@ UpdateCheckResult Updater::checkManifest()
 
 void Updater::checkForUpdate(bool autoCheck)
 {
-    quint32 time = QDateTime::currentDateTime().toTime_t();
+    quint32 time = (quint32)QDateTime::currentDateTime().toSecsSinceEpoch();
     if(autoCheck)
     {
         if(!sConfig.get(CFG_BOOL_CHECK_FOR_UPDATE))

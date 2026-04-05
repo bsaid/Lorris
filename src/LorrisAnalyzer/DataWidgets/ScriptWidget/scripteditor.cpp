@@ -27,12 +27,11 @@
 
 static const QString filters[ENGINE_MAX] =
 {
-    ScriptEditor::tr("JavaScript file (*.js);;Any file (*.*)"),
     ScriptEditor::tr("Python file (*.py);;Any file (*.*)"),
 };
 
 ScriptEditor::ScriptEditor(WidgetArea *area, const QString& source, const QString& filename, int type) :
-    ChildTab(NULL), ui(new Ui::ScriptEditor), m_language(ENGINE_QTSCRIPT), m_area(area), m_editor(NULL)
+    ChildTab(NULL), ui(new Ui::ScriptEditor), m_language(ENGINE_PYTHON), m_area(area), m_editor(NULL)
 {
     ui->setupUi(this);
 
@@ -237,7 +236,7 @@ void ScriptEditor::setLanguage(int lang)
 {
     if(!m_changed)
     {
-        static const QString def[ENGINE_MAX] = { "default.js", "default.py" };
+        static const QString def[ENGINE_MAX] = { "default.py" };
         loadExample(def[lang]);
     }
 
@@ -609,17 +608,7 @@ void ScriptEditor::eventsDestroyed()
 void ScriptEditor::addEventHandler(const QString& widgetTitle, const QString& event)
 {
     QString source = getSource();
-    switch(m_language) {
-    case ENGINE_QTSCRIPT:
-        source += QString("\n\nfunction %1_%2 {\n\n}\n").arg(widgetTitle).arg(event);
-        break;
-    case ENGINE_PYTHON:
-        source += QString("\n\ndef %1_%2:\n    pass").arg(widgetTitle).arg(event);
-        break;
-    default:
-        Q_ASSERT(false);
-        break;
-    }
+    source += QString("\n\ndef %1_%2:\n    pass").arg(widgetTitle).arg(event);
     setSource(source);
     m_editor->scrollToBottom();
 }
@@ -645,7 +634,6 @@ ExamplesPreview::ExamplesPreview(int engine, QWidget *parent) : QScrollArea(pare
 
     static const QStringList filters[ENGINE_MAX] =
     {
-        (QStringList() << "*.js"),
         (QStringList() << "*.py")
     };
 
@@ -748,10 +736,7 @@ void ExamplePreviewTab::loadExample(const QString &name)
         return;
     }
 
-    if(name.endsWith(".py"))
-        m_editor->setHighlighter(HIGHLIGHT_PYTHON);
-    else
-        m_editor->setHighlighter(HIGHLIGHT_JSCRIPT);
+    m_editor->setHighlighter(HIGHLIGHT_PYTHON);
 
     m_editor->setText(QString::fromUtf8(f.readAll()));
 }

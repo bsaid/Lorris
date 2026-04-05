@@ -1,3 +1,4 @@
+#ifdef HAVE_LIBYB
 /**********************************************
 **    This file is part of Lorris
 **    http://tasssadar.github.com/Lorris/
@@ -225,7 +226,7 @@ void STM32Programmer::flashRaw(HexFile& file, quint8 memId, chip_definition& chi
         int block_size = flash_mem->pagesize > 0x1800 ? 0x1800 : flash_mem->pagesize;
         for(int off = 0; off < data.size() && !m_cancel_req; off += cmp)
         {
-            cmp = (std::min)(block_size, data.size() - off);
+            cmp = (std::min)(block_size, (int)(data.size() - off));
             aligned = cmp;
             if(aligned & (4 - 1))
                 aligned = (cmp + 4) & ~(4 - 1);
@@ -518,3 +519,5 @@ void STM32VLFlash::write_data_for_loader(const flash_loader& loader, const uint8
     if(rem)
         m_conn->c_write_mem8(loader.buff_addr+chunk, data+chunk, rem);
 }
+
+#endif // HAVE_LIBYB

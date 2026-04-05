@@ -24,8 +24,7 @@ class Storage;
 
 enum ScriptEngines
 {
-    ENGINE_QTSCRIPT = 0,
-    ENGINE_PYTHON,
+    ENGINE_PYTHON = 0,
     ENGINE_MAX
 };
 

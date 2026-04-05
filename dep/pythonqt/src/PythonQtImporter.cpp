@@ -307,7 +307,7 @@ PythonQtImporter_load_module(PyObject *obj, PyObject *args)
       QVariantList list = result.toList();
       if (list.count()==3) {
         // We prepend the full module name (including package prefix)
-        list.prepend(fullname);
+        list.prepend(QVariant(QString::fromLatin1(fullname)));
 #ifdef __linux
   #ifdef _DEBUG
         // imp_find_module() does not respect the debug suffix '_d' on Linux,
@@ -675,7 +675,7 @@ PythonQtImport::getCodeFromData(const QString& path, int isbytecode,int /*ispack
       // save a pyc file if possible
       QDateTime time;
       time = PythonQt::importInterface()->lastModifiedDate(path);
-      writeCompiledModule((PyCodeObject*)code, path+"c", time.toTime_t());
+      writeCompiledModule((PyCodeObject*)code, path+"c", time.toSecsSinceEpoch());
     }
   }
   return code;
@@ -691,7 +691,7 @@ PythonQtImport::getMTimeOfSource(const QString& path)
   if (PythonQt::importInterface()->exists(path2)) {
     QDateTime t = PythonQt::importInterface()->lastModifiedDate(path2);
     if (t.isValid()) {
-      mtime = t.toTime_t();
+      mtime = t.toSecsSinceEpoch();
     }
   }
 

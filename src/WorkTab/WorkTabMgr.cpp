@@ -150,7 +150,7 @@ void WorkTabMgr::openTabWithFile(const QString &filename, MainWindow *window)
     if(!filename.contains("."))
         return;
 
-    QString suffix = filename.split(".", QString::SkipEmptyParts).back();
+    QString suffix = filename.split(".", Qt::SkipEmptyParts).back();
     for(InfoList::Iterator itr = m_workTabInfos.begin(); itr != m_workTabInfos.end(); ++itr)
     {
         if(!(*itr)->GetHandledFiles().contains(suffix))

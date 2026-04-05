@@ -9,8 +9,9 @@
 #include <QLineEdit>
 
 #include "scriptwidget.h"
+#include "scriptstorage.h"
 #include "scripteditor.h"
-#include "engines/qtscriptengine.h"
+#include "engines/scriptengine.h"
 #include "../../../ui/terminal.h"
 #include "../../widgetarea.h"
 
@@ -32,7 +33,7 @@ ScriptWidget::ScriptWidget(QWidget *parent) : DataWidget(parent)
     resize(120, 100);
 
     m_engine = NULL;
-    m_engine_type = ENGINE_QTSCRIPT;
+    m_engine_type = ENGINE_PYTHON;
 }
 
 ScriptWidget::~ScriptWidget()
@@ -84,11 +85,10 @@ void ScriptWidget::createEngine()
     delete m_engine;
     m_engine = ScriptEngine::getEngine(m_engine_type, (WidgetArea*)parent(), getId(), this);
 
-    if(!m_engine && m_engine_type != ENGINE_QTSCRIPT)
+    if(!m_engine)
     {
-        Utils::showErrorBox(tr("Script engine %1 is not available, using QtScript!").arg(m_engine_type));
-        m_engine_type = ENGINE_QTSCRIPT;
-        return createEngine();
+        Utils::showErrorBox(tr("Script engine %1 is not available!").arg(m_engine_type));
+        return;
     }
 
     Q_ASSERT(m_engine);
@@ -159,11 +159,10 @@ void ScriptWidget::loadWidgetInfo(DataFileParser *file)
 {
     DataWidget::loadWidgetInfo(file);
 
-    // engine type
+    // engine type (legacy files may have stored ENGINE_QTSCRIPT=0; remap to ENGINE_PYTHON), but probably not needed and can be removed later
     if(file->seekToNextBlock("scriptWType", BLOCK_WIDGET))
         file->read((char*)&m_engine_type, sizeof(m_engine_type));
-    else
-        m_engine_type = ENGINE_QTSCRIPT;
+    m_engine_type = ENGINE_PYTHON;
 
     QString source = "";
     // source

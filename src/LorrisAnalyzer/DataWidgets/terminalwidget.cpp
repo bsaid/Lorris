@@ -5,7 +5,7 @@
 **    See README and COPYING
 ***********************************************/
 
-#include "ScriptWidget/engines/qtscriptengine.h"
+#include "ScriptWidget/engines/scriptengine.h"
 #include "terminalwidget.h"
 
 #include "../../ui/terminal.h"
@@ -22,12 +22,7 @@ void TerminalWidget::setUp(Storage *storage)
 {
     ScriptWidget::setUp(storage);
 
-    static const QString append[ENGINE_MAX] = {
-        "js", // ENGINE_QTSCRIPT
-        "py"  // ENGINE_PYTHON
-    };
-
-    QFile f(":/examples/terminal." + append[m_engine_type]);
+    QFile f(":/examples/terminal.py");
     if(!f.open(QIODevice::ReadOnly))
         return;
 

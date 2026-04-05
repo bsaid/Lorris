@@ -296,7 +296,7 @@ void Terminal::addLine(quint32 pos, QChar *&line_start, QChar *&line_end)
     else
     {
         QChar tmp = *line_end;
-        *line_end = 0;
+        *line_end = QChar(0);
         m_lines.insert(linePos, QString(line_start));
         *line_end = tmp;
 
@@ -653,7 +653,7 @@ void Terminal::paintEvent(QPaintEvent *)
     {
         QString& l = lines()[i];
 
-        int len = std::min(l.length() - startX, maxLen);
+        int len = std::min((int)(l.length() - startX), (int)maxLen);
         if(len <= 0)
             continue;
 
@@ -666,7 +666,7 @@ void Terminal::paintEvent(QPaintEvent *)
                 if(itr != blks.end() && itr->first < curX)
                     continue;
 
-                int end = std::min(l.length(), maxLen);
+                int end = std::min((int)l.length(), (int)maxLen);
                 if(itr != blks.end() && itr->first < end)
                     end = itr->first;
 
@@ -896,12 +896,12 @@ QString Terminal::getSettingsData()
 
 void Terminal::loadSettings(const QString& data)
 {
-    QStringList lst = data.split('|', QString::SkipEmptyParts);
+    QStringList lst = data.split('|', Qt::SkipEmptyParts);
     if(lst.size() < 3)
         return;
 
-    QStringList chars = lst[0].split(';', QString::SkipEmptyParts);
-    QStringList addVals = lst[1].split(';', QString::SkipEmptyParts);
+    QStringList chars = lst[0].split(';', Qt::SkipEmptyParts);
+    QStringList addVals = lst[1].split(';', Qt::SkipEmptyParts);
     for(int i = 0; i < chars.size() && i < SET_MAX; ++i)
         m_settings.chars[i] = chars[i].toUInt();
 
@@ -912,7 +912,7 @@ void Terminal::loadSettings(const QString& data)
 
     if(lst.size() >= 4)
     {
-        QStringList colors = lst[3].split(';', QString::SkipEmptyParts);
+        QStringList colors = lst[3].split(';', Qt::SkipEmptyParts);
         for(int i = 0; i < colors.size() && i < COLOR_MAX; ++i)
             m_settings.colors[i] = QColor(colors[i]);
 
@@ -933,7 +933,7 @@ void Terminal::setFont(const QFont &f)
 {
     QAbstractScrollArea::setFont(f);
 
-    m_char_width = fontMetrics().width(QLatin1Char('m'));
+    m_char_width = fontMetrics().horizontalAdvance(QLatin1Char('m'));
     m_char_height = fontMetrics().height();
 
     m_cursor.setSize(QSize(m_char_width, m_char_height));

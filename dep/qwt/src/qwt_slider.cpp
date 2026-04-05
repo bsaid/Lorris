@@ -664,7 +664,7 @@ void QwtSlider::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     if ( d_data->scalePosition != QwtSlider::NoScale )
@@ -885,7 +885,7 @@ bool QwtSlider::hasGroove() const
 QSize QwtSlider::sizeHint() const
 {
     const QSize hint = minimumSizeHint();
-    return hint.expandedTo( QApplication::globalStrut() );
+    return hint;
 }
 
 /*!
@@ -949,7 +949,7 @@ QSize QwtSlider::minimumSizeHint() const
 
     // finally add margins
     int left, right, top, bottom;
-    getContentsMargins( &left, &top, &right, &bottom );
+    { const QMargins _cm = contentsMargins(); left = _cm.left(); top = _cm.top(); right = _cm.right(); bottom = _cm.bottom(); }
 
     w += left + right;
     h += top + bottom;

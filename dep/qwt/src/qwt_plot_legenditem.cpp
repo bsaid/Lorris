@@ -275,7 +275,7 @@ void QwtPlotLegendItem::setMargin( int margin )
 int QwtPlotLegendItem::margin() const
 {
     int left;
-    d_data->layout->getContentsMargins( &left, NULL, NULL, NULL );
+    left = d_data->layout->contentsMargins().left();
 
     return left;
 }

@@ -5,14 +5,14 @@
 **    See README and COPYING
 ***********************************************/
 
-#include <QScriptEngine>
+#include <Python.h>
 #include "formulaevaluation.h"
 #include "../ui/formuladialog.h"
 
 FormulaEvaluation::FormulaEvaluation(QObject *parent) : QObject(parent)
 {
-    m_script_eng = NULL;
     m_formula = "%n";
+    m_active = false;
     m_error = false;
 }
 
@@ -22,11 +22,11 @@ void FormulaEvaluation::setFormula(const QString &formula)
 
     emit setError(false);
     m_error = false;
+    m_active = false;
 
     if(m_formula == "%n")
     {
-        delete m_script_eng;
-        m_script_eng = NULL;
+        // identity – no engine needed
     }
     else if(!m_formula.contains("%n"))
     {
@@ -37,9 +37,7 @@ void FormulaEvaluation::setFormula(const QString &formula)
     {
         m_formula.replace("%1", "%%1");
         m_formula.replace("%n", "%1");
-
-        if(!m_script_eng)
-            m_script_eng = new QScriptEngine(this);
+        m_active = true;
     }
 }
 
@@ -62,27 +60,73 @@ void FormulaEvaluation::showFormulaDialog()
 
 QVariant FormulaEvaluation::evaluate(const QString& val)
 {
-    if(!m_script_eng)
+    if(!m_active)
         return QVariant();
 
+    // Build the expression string with the value substituted
     QString exp = m_formula.arg(val);
-    QScriptValue res = m_script_eng->evaluate(exp);
 
-    if(!m_script_eng->hasUncaughtException())
+    if(!Py_IsInitialized())
+        Py_Initialize();
+
+    // Evaluate the expression using Python's eval()
+    PyObject *mainModule = PyImport_AddModule("__main__");
+    PyObject *globals = PyModule_GetDict(mainModule);
+
+    QByteArray expUtf8 = exp.toUtf8();
+    PyObject *result = PyRun_String(expUtf8.constData(), Py_eval_input, globals, globals);
+
+    if(!result)
     {
-        if(m_error)
-        {
-            m_error = false;
-            emit setError(false);
-        }
+        PyObject *ptype, *pvalue, *ptraceback;
+        PyErr_Fetch(&ptype, &pvalue, &ptraceback);
+        PyErr_NormalizeException(&ptype, &pvalue, &ptraceback);
 
-        if(res.isValid())
-            return res.toVariant();
+        QString errMsg;
+        if(pvalue)
+        {
+            PyObject *str = PyObject_Str(pvalue);
+            if(str)
+            {
+                errMsg = QString::fromUtf8(PyUnicode_AsUTF8(str));
+                Py_DECREF(str);
+            }
+        }
+        Py_XDECREF(ptype);
+        Py_XDECREF(pvalue);
+        Py_XDECREF(ptraceback);
+
+        if(!m_error)
+        {
+            m_error = true;
+            emit setError(true, errMsg);
+        }
+        return QVariant();
     }
+
+    if(m_error)
+    {
+        m_error = false;
+        emit setError(false);
+    }
+
+    QVariant ret;
+    if(PyFloat_Check(result))
+        ret = QVariant(PyFloat_AsDouble(result));
+    else if(PyLong_Check(result))
+        ret = QVariant((qlonglong)PyLong_AsLongLong(result));
+    else if(PyBool_Check(result))
+        ret = QVariant(result == Py_True);
     else
     {
-        m_error = true;
-        emit setError(true, m_script_eng->uncaughtException().toString());
+        PyObject *str = PyObject_Str(result);
+        if(str)
+        {
+            ret = QVariant(QString::fromUtf8(PyUnicode_AsUTF8(str)));
+            Py_DECREF(str);
+        }
     }
-    return QVariant();
+
+    Py_DECREF(result);
+    return ret;
 }

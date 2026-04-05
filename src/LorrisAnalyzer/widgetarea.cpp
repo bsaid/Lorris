@@ -16,6 +16,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QMimeData>
+#include <QRegularExpression>
 
 #include "widgetarea.h"
 #include "lorrisanalyzer.h"
@@ -458,7 +459,7 @@ void WidgetArea::paintEvent(QPaintEvent *event)
 
             if(p.text.x() == -1)
             {
-                p.text.rx() = painter.fontMetrics().width(p.keyseq)*1.5;
+                p.text.rx() = painter.fontMetrics().horizontalAdvance(p.keyseq)*1.5;
                 p.text.ry() = painter.fontMetrics().height();
             }
 
@@ -690,8 +691,8 @@ void WidgetArea::correctWidgetName(QString &name, DataWidget *widget)
     int add = 1;
     QString original = name;
 
-    static const QRegExp regexp(".*_\\d*");
-    if(regexp.exactMatch(original))
+    static const QRegularExpression regexp("^.*_\\d*$");
+    if(regexp.match(original).hasMatch())
         original = original.left(original.lastIndexOf('_'));
 
     for(w_map::iterator itr = m_widgets.begin(); itr != m_widgets.end(); ++itr)
@@ -853,16 +854,13 @@ void WidgetArea::wheelEvent(QWheelEvent *ev)
         if((*itr)->geometry().contains(pos))
             return;
 
-    int move = qApp->wheelScrollLines()*10*(float(ev->delta())/120);
-    switch(ev->orientation())
-    {
-        case Qt::Vertical:
-            moveWidgets(QPoint(0, move));
-            break;
-        case Qt::Horizontal:
-            moveWidgets(QPoint(move, 0));
-            break;
-    }
+    int moveV = qApp->wheelScrollLines()*10*(float(ev->angleDelta().y())/120);
+    int moveH = qApp->wheelScrollLines()*10*(float(ev->angleDelta().x())/120);
+    // Maybe this if/else is not needed here at all?
+    if(moveV != 0)
+        moveWidgets(QPoint(0, moveV));
+    else if(moveH != 0)
+        moveWidgets(QPoint(moveH, 0));
 }
 
 void WidgetArea::jumpToBookmark(int id)

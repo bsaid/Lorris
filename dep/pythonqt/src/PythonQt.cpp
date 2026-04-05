@@ -56,14 +56,18 @@
 
 #include <QDir>
 
+#if PY_VERSION_HEX < 0x030C0000
 #include <pydebug.h>
+#endif
 #include <vector>
 
 PythonQt* PythonQt::_self = NULL;
 int       PythonQt::_uniqueModuleCount = 0;
 
-void PythonQt_init_QtGuiBuiltin(PyObject*);
-void PythonQt_init_QtCoreBuiltin(PyObject*);
+// Stub implementations - the Qt5-era generated bindings are not used with Qt6.
+// These stubs satisfy the linker without requiring the generated_cpp files.
+void PythonQt_init_QtGuiBuiltin(PyObject*) {}
+void PythonQt_init_QtCoreBuiltin(PyObject*) {}
 
 
 void PythonQt::init(int flags, const QByteArray& pythonQtModuleName)
@@ -87,8 +91,10 @@ void PythonQt::init(int flags, const QByteArray& pythonQtModuleName)
     } else {
       qRegisterMetaType<quint32>("size_t");
     }
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     int stringRefId = qRegisterMetaType<QStringRef>("QStringRef");
     PythonQtConv::registerMetaTypeToPythonConverter(stringRefId, PythonQtConv::convertFromStringRef);
+#endif
 
     int objectPtrListId = qRegisterMetaType<QList<PythonQtObjectPtr> >("QList<PythonQtObjectPtr>");
     PythonQtConv::registerMetaTypeToPythonConverter(objectPtrListId, PythonQtConv::convertFromQListOfPythonQtObjectPtr);
@@ -183,7 +189,7 @@ void PythonQt::init(int flags, const QByteArray& pythonQtModuleName)
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QLineF);
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QPoint);
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QPointF);
-    PythonQtRegisterToolClassesTemplateConverterForKnownClass(QRegExp);
+    PythonQtRegisterToolClassesTemplateConverterForKnownClass(QRegularExpression);
 
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QFont);
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QPixmap);
@@ -201,7 +207,7 @@ void PythonQt::init(int flags, const QByteArray& pythonQtModuleName)
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QPen);
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QTextLength);
     PythonQtRegisterToolClassesTemplateConverterForKnownClass(QTextFormat);
-    PythonQtRegisterToolClassesTemplateConverterForKnownClass(QMatrix);
+    PythonQtRegisterToolClassesTemplateConverterForKnownClass(QTransform);
 
     PyObject* pack = PythonQt::priv()->packageByName("QtCore");
     PyObject* pack2 = PythonQt::priv()->packageByName("Qt");
@@ -749,6 +755,7 @@ bool PythonQt::addSignalHandler(QObject* obj, const char* signal, PyObject* rece
     if(func->func_module && PyString_Check(func->func_module))
       _p->addSlot(QString(PyString_AsString(func->func_module)), receiver);
   }
+#ifndef PY3K
   else if(PyMethod_Check(receiver) && PyClass_Check(PyMethod_GET_CLASS(receiver)))
   {
     PyClassObject* cl = (PyClassObject*)PyMethod_GET_CLASS(receiver);
@@ -763,6 +770,7 @@ bool PythonQt::addSignalHandler(QObject* obj, const char* signal, PyObject* rece
     if(module_str && PyString_Check(module_str))
       _p->addSlot(QString(PyString_AsString(module_str)), receiver);
   }
+#endif
 
   bool flag = false;
   PythonQtSignalReceiver* r = getSignalReceiver(obj);
@@ -895,7 +903,7 @@ QVariant PythonQt::evalScript(PyObject* object, const QString& script, const QSt
     pycode = (PyCodeObject*)Py_CompileString((char*)script.toLatin1().data(), (char*)filename.toLatin1().constData(), Py_file_input);
     if(pycode) {
         PythonQtFreezeDetector dec(_p->_freezeDetectorTimeoutMs, &_p->_freezeDetectorThread);
-        p.setNewRef(PyEval_EvalCode(pycode, dict, dict));
+        p.setNewRef(PyEval_EvalCode((PyObject*)pycode, dict, dict));
     }
   }
   if (p) {
@@ -2016,6 +2024,27 @@ QString PythonQtPrivate::getSignature(PyObject* object)
       // NOTE: This implementation is based on function getargs() in inspect.py.
       //       inspect.getargs() can handle anonymous (tuple) arguments, while this code does not.
       //       It can be implemented, but it may be rarely needed and not necessary.
+#ifdef PY3K
+      PyCodeObject* code = (PyCodeObject*)PyFunction_GetCode((PyObject*)func);
+      PyObject* varnames = PyCode_GetVarnames(code);
+      if (varnames && PyTuple_Check(varnames)) {
+        int nargs = code->co_argcount;
+        for (int i=0; i<nargs; i++) {
+          PyObject* name = PyTuple_GetItem(varnames, i);
+          arguments << PyUnicode_AsUTF8(name);
+        }
+        if (code->co_flags & CO_VARARGS) {
+          PyObject* s = PyTuple_GetItem(varnames, nargs);
+          varargs = PyUnicode_AsUTF8(s);
+          nargs += 1;
+        }
+        if (code->co_flags & CO_VARKEYWORDS) {
+          PyObject* s = PyTuple_GetItem(varnames, nargs);
+          varkeywords = PyUnicode_AsUTF8(s);
+        }
+        Py_DECREF(varnames);
+      }
+#else
       PyCodeObject* code = (PyCodeObject*)func->func_code;
       if (code->co_varnames) {
         int nargs = code->co_argcount;
@@ -2037,6 +2066,7 @@ QString PythonQtPrivate::getSignature(PyObject* object)
           varkeywords = PyString_AsString(s);
         }
       }
+#endif
       
       PyObject* defaultsTuple = func->func_defaults;
       if (defaultsTuple) {

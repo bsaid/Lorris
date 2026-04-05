@@ -225,7 +225,7 @@ void TabWidget::currentIndexChanged(int idx)
 
 void TabWidget::mousePressEvent(QMouseEvent *event)
 {
-    if(event->button() != Qt::MidButton || !checkEvent(event))
+    if(event->button() != Qt::MiddleButton || !checkEvent(event))
         return QTabWidget::mousePressEvent(event);
 }
 
@@ -627,7 +627,7 @@ void TabBar::mousePressEvent(QMouseEvent *event)
             m_startDragPos = event->pos();
             PlusTabBar::mousePressEvent(event);
             break;
-        case Qt::MidButton:
+        case Qt::MiddleButton:
         {
             int tab = tabAt(event->pos());
 
@@ -706,7 +706,7 @@ void TabBar::mouseMoveEvent(QMouseEvent *event)
     map.fill(Qt::transparent);
 
     QStylePainter p(&map, this);
-    p.initFrom(this);
+    QStyleOption opt; opt.initFrom(this);
     p.drawItemPixmap(QRect(0, tab.rect.height()-5, wMap.width(), wMap.height()), 0, wMap);
 
     tab.rect.moveTopLeft(QPoint(0, 0));

@@ -8,7 +8,6 @@
 #include <QComboBox>
 #include <QPlainTextEdit>
 #include <QScrollBar>
-#include <qscriptsyntaxhighlighter_p.h>
 #include <QPainter>
 #include <QHBoxLayout>
 
@@ -57,7 +56,7 @@ EditorWidgetLorris::EditorWidgetLorris(QWidget *parent) : EditorWidget(parent)
 
     m_highlighter = NULL;
 
-    m_edit->setTabStopWidth(m_edit->fontMetrics().width(' ') * 4);
+    m_edit->setTabStopDistance(m_edit->fontMetrics().horizontalAdvance(' ') * 4);
 
 #ifdef Q_OS_MAC
     m_edit->setFont(Utils::getMonospaceFont(12));
@@ -105,9 +104,6 @@ void EditorWidgetLorris::setHighlighter(EditorHighlight lang)
     delete m_highlighter;
     switch(lang)
     {
-        case HIGHLIGHT_JSCRIPT:
-            m_highlighter = new QScriptSyntaxHighlighter(m_edit->document());
-            break;
         case HIGHLIGHT_PYTHON:
             m_highlighter = new PythonHighlighter(m_edit->document());
             break;
@@ -175,7 +171,7 @@ void LineNumber::paintEvent(QPaintEvent */*event*/)
         QString text;
         text.setNum(line+1);
 
-        int text_w = fontMetrics().width(text);
+        int text_w = fontMetrics().horizontalAdvance(text);
         if(m_last_w < text_w)
         {
             m_last_w = text_w;
@@ -190,7 +186,6 @@ void LineNumber::paintEvent(QPaintEvent */*event*/)
 #ifdef USE_QSCI
 
 #include <Qsci/qsciscintilla.h>
-#include <Qsci/qscilexerjavascript.h>
 #include <Qsci/qscilexerpython.h>
 
 #include <QShortcut>
@@ -274,13 +269,6 @@ void EditorWidgetQSci::setHighlighter(EditorHighlight lang)
 
     switch(lang)
     {
-        case HIGHLIGHT_JSCRIPT: {
-            m_editor->setLexer(new QsciLexerJavaScript);
-            QFont monospace = Utils::getMonospaceFont(10);
-            m_editor->lexer()->setDefaultFont(monospace);
-            m_editor->lexer()->setFont(monospace);
-            break;
-        }
         case HIGHLIGHT_PYTHON: {
             m_editor->setLexer(new QsciLexerPython);
             QFont monospace = Utils::getMonospaceFont(10);

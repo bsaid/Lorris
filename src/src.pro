@@ -3,13 +3,19 @@
 # -------------------------------------------------
 include(../config.pri)
 
+# Python 3 is always required
+CONFIG += python
+
 greaterThan(QT_MAJOR_VERSION, 4) {
     QT += widgets concurrent uitools
 } else {
     CONFIG += uitools
 }
 
-QT += gui core network script
+QT += gui core network
+greaterThan(QT_MAJOR_VERSION, 5) {
+    CONFIG += c++17
+}
 
 win32:TARGET = Lorris
 else:TARGET = lorris
@@ -73,7 +79,6 @@ SOURCES += ui/mainwindow.cpp \
     LorrisProxy/tcpserver.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scriptwidget.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scripteditor.cpp \
-    ../dep/qscriptsyntaxhighlighter.cpp \
     LorrisAnalyzer/playback.cpp \
     LorrisAnalyzer/DataWidgets/inputwidget.cpp \
     joystick/joymgr.cpp \
@@ -94,8 +99,6 @@ SOURCES += ui/mainwindow.cpp \
     shared/defmgr.cpp \
     shared/programmer.cpp \
     ../dep/ecwin7/ecwin7.cpp \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.cpp \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.cpp \
     LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptengine.cpp \
     LorrisAnalyzer/DataWidgets/circlewidget.cpp \
     ui/rangeselectdialog.cpp \
@@ -213,7 +216,6 @@ HEADERS += ui/mainwindow.h \
     LorrisProxy/tcpserver.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scriptwidget.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/scripteditor.h \
-    ../dep/qscriptsyntaxhighlighter_p.h \
     LorrisAnalyzer/playback.h \
     LorrisAnalyzer/DataWidgets/inputwidget.h \
     joystick/joymgr.h \
@@ -236,8 +238,6 @@ HEADERS += ui/mainwindow.h \
     shared/defmgr.h \
     shared/programmer.h \
     ../dep/ecwin7/ecwin7.h \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptagent.h \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/engines/qtscriptengine.h \
     LorrisAnalyzer/DataWidgets/ScriptWidget/engines/scriptengine.h \
     LorrisAnalyzer/DataWidgets/circlewidget.h \
     ui/rangeselectdialog.h \
@@ -372,24 +372,14 @@ OTHER_FILES += \
     shared/fusedesc.txt \
     shared/chipdefs.txt \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/snake.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/snake.js \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/default.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/default.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/slider.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/slider.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/canvas.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/canvas.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/graph.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/graph.py \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/joystick.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/joystick.js \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/terminal.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/terminal.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/input.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/input.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/rotation.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/rotation.py \
-    LorrisAnalyzer/DataWidgets/ScriptWidget/examples/controls.js \
     LorrisAnalyzer/DataWidgets/ScriptWidget/examples/controls.py
 
 PRECOMPILED_HEADER  = pch.h
@@ -456,7 +446,13 @@ macx {
         ../dep/qextserialport/qextserialport.pri
 
     INCLUDEPATH += ../dep/SDL/include
-    LIBS += -lqwt_lorris
+    system_qwt {
+        LIBS += -F/opt/homebrew/Cellar/qwt-qt5/6.3.0/lib -framework qwt
+        INCLUDEPATH += /opt/homebrew/Cellar/qwt-qt5/6.3.0/lib/qwt.framework/Headers
+        QMAKE_LFLAGS += -F/opt/homebrew/Cellar/qwt-qt5/6.3.0/lib
+    } else {
+        LIBS += -lqwt_lorris
+    }
 
     SOURCES += \
         ../dep/qextserialport/src/qextserialenumerator_osx.cpp \
@@ -527,7 +523,8 @@ qsci_editor {
 
 qsci_system:unix {
     DEFINES += USE_QSCI
-    LIBS += -lqscintilla2
+    LIBS += -L/opt/homebrew/lib -lqscintilla2_qt6
+    INCLUDEPATH += /opt/homebrew/include
 }
 
 joystick:libenjoy {

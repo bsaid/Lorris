@@ -6,9 +6,8 @@ include(../../../config.pri)
 #unix:PYTHON_VERSION=2.6
 
 macx {
-  # for macx you need to have the Python development kit installed as framework
-  INCLUDEPATH += /System/Library/Frameworks/Python.framework/Headers
-  LIBS += -F/System/Library/Frameworks -framework Python
+  # Use python3-config (or pkg-config) to find the installed Python 3
+  include(../../../python.pri)
 } else:win32 {
   # for windows install a Python development kit or build Python yourself from the sources
   # Make sure that you set the environment variable PYTHON_PATH to point to your

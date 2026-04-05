@@ -1,9 +1,10 @@
+#ifdef HAVE_LIBYB
 #include "atsamprogrammer.h"
 #include "../../shared/defmgr.h"
 #include "../../shared/hexfile.h"
 #include <QEventLoop>
 #include <QTimer>
-#include <QTime>
+#include <QElapsedTimer>
 #include <QCoreApplication>
 #include <QDir>
 #include <stdexcept>
@@ -356,7 +357,7 @@ void AtsamProgrammer::erase_device(chip_definition& chip)
 
 void AtsamProgrammer::wait_eefc_ready()
 {
-    QTime t;
+    QElapsedTimer t;
     t.start();
     while ((this->read_word(0x400E0808) & (1<<0)) == 0)
     {
@@ -456,3 +457,5 @@ ProgrammerCapabilities AtsamProgrammer::capabilities() const
     ps.fuses = true;
     return ps;
 }
+
+#endif // HAVE_LIBYB

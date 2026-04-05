@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QFileInfo>
 #include <QDateTime>
+#include <algorithm>
 
 #include "zmodemprogrammer.h"
 #include "../../shared/defmgr.h"
@@ -145,9 +146,9 @@ void ZmodemProgrammer::flashRaw(HexFile& file, quint8 /*memId*/, chip_definition
     }
 
     QByteArray buf;
-    buf.append(fname);
+    buf.append(fname.toUtf8());
     buf.append('\0');
-    buf.append(QString("%1 0 0644 0 1 %1").arg(data.size()));
+    buf.append(QString("%1 0 0644 0 1 %1").arg(data.size()).toUtf8());
     buf.append('\0');
     sendBin32Data(ZCRCW, buf);
 
@@ -158,7 +159,7 @@ void ZmodemProgrammer::flashRaw(HexFile& file, quint8 /*memId*/, chip_definition
 
     int sent = 0;
     while(sent < data.size()) {
-        int chunk = (std::min)(m_send_bufsize, data.size() - sent);
+        int chunk = (std::min)(m_send_bufsize, (int)(data.size() - sent));
         buf = data.mid(sent, chunk);
 
         sendBin32Header(ZDATA, sent, sent >> 8, sent >> 16, sent >> 24);

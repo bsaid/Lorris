@@ -229,7 +229,7 @@ public:
 
         const QSize visibleSize = viewport()->contentsRect().size();
 
-        const int minW = int( tl->maxItemWidth() ) + 2 * tl->margin();
+        const int minW = int( tl->maxItemWidth() ) + 2 * tl->contentsMargins().left();
 
         int w = qMax( visibleSize.width(), minW );
         int h = qMax( tl->heightForWidth( w ), visibleSize.height() );
@@ -658,8 +658,8 @@ void QwtLegend::renderLegend( QPainter *painter,
     if ( legendLayout == NULL )
         return;
 
-    int left, right, top, bottom;
-    getContentsMargins( &left, &top, &right, &bottom );
+    const QMargins cm = contentsMargins();
+    int left = cm.left(), right = cm.right(), top = cm.top(), bottom = cm.bottom();
 
     QRect layoutRect; 
     layoutRect.setLeft( qCeil( rect.left() ) + left );

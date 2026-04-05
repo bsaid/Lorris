@@ -544,7 +544,7 @@ QStringList PythonQtClassInfo::memberList()
     }
   }
 
-  return QSet<QString>::fromList(l).toList();
+  return QList<QString>(QSet<QString>(l.begin(), l.end()).begin(), QSet<QString>(l.begin(), l.end()).end());
 }
 
 const QByteArray& PythonQtClassInfo::className() const

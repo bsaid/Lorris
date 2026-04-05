@@ -219,7 +219,11 @@ void QwtWidgetOverlay::updateMask()
         draw( &painter );
         painter.end();
 
-        mask = qwtAlphaMask( image, hint.rects() );
+        {
+            QVector<QRect> _rects;
+            for (auto _it = hint.begin(); _it != hint.end(); ++_it) _rects += *_it;
+            mask = qwtAlphaMask( image, _rects );
+        }
 
         if ( d_data->renderMode == QwtWidgetOverlay::DrawOverlay )
         {
@@ -270,7 +274,7 @@ void QwtWidgetOverlay::paintEvent( QPaintEvent* event )
             width(), height(), qwtMaskImageFormat() );
 
         QVector<QRect> rects;
-        if ( clipRegion.rects().size() > 2000 )
+        if ( clipRegion.rectCount() > 2000 )
         {
             // the region is to complex
             painter.setClipRegion( clipRegion );
@@ -278,7 +282,7 @@ void QwtWidgetOverlay::paintEvent( QPaintEvent* event )
         }
         else
         {
-            rects = clipRegion.rects();
+            for (auto _it = clipRegion.begin(); _it != clipRegion.end(); ++_it) rects += *_it;
         }
 
         for ( int i = 0; i < rects.size(); i++ )

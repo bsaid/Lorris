@@ -13,8 +13,6 @@
 #include <QMenu>
 #include <QSignalMapper>
 #include <QStringBuilder>
-#include <QScriptEngine>
-
 #include "numberwidget.h"
 #include "../../ui/floatinginputdialog.h"
 

@@ -26,7 +26,11 @@
 #include <qstyleoption.h>
 #include <qpaintengine.h>
 #include <qapplication.h>
+#include <qguiapplication.h>
+#include <qscreen.h>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <qdesktopwidget.h>
+#endif
 #include <qpainterpath.h>
 
 #if QT_VERSION >= 0x050000
@@ -104,19 +108,15 @@ static inline void qwtUnscaleFont( QPainter *painter )
     static QSize screenResolution;
     if ( !screenResolution.isValid() )
     {
-        QDesktopWidget *desktop = QApplication::desktop();
-        if ( desktop )
-        {
-            screenResolution.setWidth( desktop->logicalDpiX() );
-            screenResolution.setHeight( desktop->logicalDpiY() );
-        }
+        screenResolution.setWidth( QGuiApplication::primaryScreen()->logicalDotsPerInchX() );
+        screenResolution.setHeight( QGuiApplication::primaryScreen()->logicalDotsPerInchY() );
     }
 
     const QPaintDevice *pd = painter->device();
     if ( pd->logicalDpiX() != screenResolution.width() ||
         pd->logicalDpiY() != screenResolution.height() )
     {
-        QFont pixelFont( painter->font(), QApplication::desktop() );
+        QFont pixelFont( painter->font() );
         pixelFont.setPixelSize( QFontInfo( pixelFont ).pixelSize() );
 
         painter->setFont( pixelFont );
@@ -662,7 +662,7 @@ void QwtPainter::drawFocusRect( QPainter *painter, const QWidget * /*widget*/,
 {
     // Lorris change - the original code does nothing on Windows 7
     /*QStyleOptionFocusRect opt;
-    opt.init( widget );
+    opt.initFrom( widget );
     opt.rect = rect;
     opt.state |= QStyle::State_HasFocus;
 

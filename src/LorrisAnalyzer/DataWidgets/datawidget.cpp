@@ -66,7 +66,7 @@ DataWidget::DataWidget(QWidget *parent) :
     title_bar->addWidget(m_title_label, 1);
     title_bar->addWidget(m_closeLabel, 0);
 
-    title_bar->setMargin(0);
+    title_bar->setContentsMargins(0, 0, 0, 0);
     layout->setContentsMargins(5, 0, 5, 5);
 
     layout->addLayout(title_bar);
@@ -850,7 +850,7 @@ void DataWidget::setUseErrorLabel(bool use)
 
 void DataWidget::blinkErrorLabel()
 {
-    if(!m_error_label->pixmap() || m_error_label->pixmap()->isNull())
+    if(!m_error_label->pixmap() || m_error_label->pixmap().isNull())
     {
         static const QPixmap pixmap = QIcon(":/actions/red-cross").pixmap(16, 16);
         m_error_label->setPixmap(pixmap);

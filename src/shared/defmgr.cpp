@@ -72,7 +72,7 @@ void DefMgr::parseChipdefs(QTextStream &ss)
         if(line.isEmpty() || line.startsWith("#"))
             continue;
 
-        QStringList tokens = line.split(' ', QString::SkipEmptyParts);
+        QStringList tokens = line.split(' ', Qt::SkipEmptyParts);
 
         if(tokens.size() < 2)
             continue;
@@ -84,14 +84,14 @@ void DefMgr::parseChipdefs(QTextStream &ss)
         // parse memories
         if(tokens.size() > 2)
         {
-            QStringList memories = tokens[2].split(',', QString::SkipEmptyParts);
+            QStringList memories = tokens[2].split(',', Qt::SkipEmptyParts);
             for(quint8 i = 0; i < memories.size(); ++i)
             {
-                QStringList memory_tokens = memories[i].split('=', QString::SkipEmptyParts);
+                QStringList memory_tokens = memories[i].split('=', Qt::SkipEmptyParts);
                 if(memory_tokens.size() != 2)
                     continue;
 
-                QStringList mem_size_tokens = memory_tokens[1].split(':', QString::SkipEmptyParts);
+                QStringList mem_size_tokens = memory_tokens[1].split(':', Qt::SkipEmptyParts);
 
                 chip_definition::memorydef memdef;
                 memdef.memid = i + 1;
@@ -116,11 +116,11 @@ void DefMgr::parseChipdefs(QTextStream &ss)
             }
             else
             {
-                QStringList token_parts = tokens[i].split(':', QString::SkipEmptyParts);
+                QStringList token_parts = tokens[i].split(':', Qt::SkipEmptyParts);
                 if(token_parts.size() != 2 && token_parts.size() != 3)
                     continue;
 
-                QStringList bit_numbers = token_parts[1].split(',', QString::SkipEmptyParts);
+                QStringList bit_numbers = token_parts[1].split(',', Qt::SkipEmptyParts);
 
                 chip_definition::fuse f;
                 f.name = token_parts[0];
@@ -129,7 +129,7 @@ void DefMgr::parseChipdefs(QTextStream &ss)
 
                 if(token_parts.size() == 3)
                 {
-                    bit_numbers = token_parts[2].split(',', QString::SkipEmptyParts);
+                    bit_numbers = token_parts[2].split(',', Qt::SkipEmptyParts);
                     for(quint32 j = 0; j < (quint32)bit_numbers.size(); ++j)
                         f.values.push_back(bit_numbers[j].toInt());
                 }
@@ -172,7 +172,7 @@ void DefMgr::parseFusedesc(QTextStream &ss)
 
         if(line.startsWith("{="))
         {
-            chipSign = line.mid(2).split(',', QString::SkipEmptyParts);
+            chipSign = line.mid(2).split(',', Qt::SkipEmptyParts);
             continue;
         }
 
@@ -196,14 +196,14 @@ void DefMgr::parseFusedesc(QTextStream &ss)
             line += nextLine;
         }
 
-        QStringList tokens = line.split(" | ", QString::SkipEmptyParts);
+        QStringList tokens = line.split(" | ", Qt::SkipEmptyParts);
         if(tokens.size() < 2)
             continue;
 
         fuse_desc desc(tokens[0], chipSign, tokens[1]);
         for(int i = 2; i < tokens.size(); ++i)
         {
-            QStringList parts = tokens[i].split('=', QString::SkipEmptyParts);
+            QStringList parts = tokens[i].split('=', Qt::SkipEmptyParts);
             if(parts.size() != 2 || !parts[0].startsWith("0b"))
                 continue;
 

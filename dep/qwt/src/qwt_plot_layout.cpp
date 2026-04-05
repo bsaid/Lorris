@@ -165,11 +165,13 @@ void QwtPlotLayout::LayoutData::init( const QwtPlot *plot, const QRectF &rect )
 
     // canvas
 
-    plot->canvas()->getContentsMargins( 
-        &canvas.contentsMargins[ QwtPlot::yLeft ], 
-        &canvas.contentsMargins[ QwtPlot::xTop ],
-        &canvas.contentsMargins[ QwtPlot::yRight ],
-        &canvas.contentsMargins[ QwtPlot::xBottom ] );
+    {
+        const QMargins _cm = plot->canvas()->contentsMargins();
+        canvas.contentsMargins[ QwtPlot::yLeft ]   = _cm.left();
+        canvas.contentsMargins[ QwtPlot::xTop ]    = _cm.top();
+        canvas.contentsMargins[ QwtPlot::yRight ]  = _cm.right();
+        canvas.contentsMargins[ QwtPlot::xBottom ] = _cm.bottom();
+    }
 }
 
 class QwtPlotLayout::PrivateData
@@ -576,7 +578,7 @@ QSize QwtPlotLayout::minimumSizeHint( const QwtPlot *plot ) const
     int canvasBorder[QwtPlot::axisCnt];
 
     int fw;
-    plot->canvas()->getContentsMargins( &fw, NULL, NULL, NULL );
+    fw = plot->canvas()->contentsMargins().left();
 
     int axis;
     for ( axis = 0; axis < QwtPlot::axisCnt; axis++ )
@@ -649,8 +651,8 @@ QSize QwtPlotLayout::minimumSizeHint( const QwtPlot *plot ) const
 
     const QWidget *canvas = plot->canvas();
 
-    int left, top, right, bottom;
-    canvas->getContentsMargins( &left, &top, &right, &bottom );
+    const QMargins _cm2 = canvas->contentsMargins();
+    int left = _cm2.left(), top = _cm2.top(), right = _cm2.right(), bottom = _cm2.bottom();
 
     const QSize minCanvasSize = canvas->minimumSize();
 

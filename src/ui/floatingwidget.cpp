@@ -9,7 +9,8 @@
 #include <QApplication>
 #include <QBitmap>
 #include <QMouseEvent>
-#include <QDesktopWidget>
+#include <QScreen>
+#include <QGuiApplication>
 
 #include "floatingwidget.h"
 #include "../misc/utils.h"
@@ -25,7 +26,7 @@ FloatingWidget::FloatingWidget(QWidget *parent) :
     setMouseTracking(true);
 
     QPalette p = palette();
-    p.setColor(QPalette::Background, Qt::black);
+    p.setColor(QPalette::Window, Qt::black);
     setPalette(p);
 
     connect(qApp, SIGNAL(focusChanged(QWidget*,QWidget*)), SLOT(focusChanged(QWidget*, QWidget*)));
@@ -68,7 +69,7 @@ void FloatingWidget::resizeEvent(QResizeEvent *)
 
     QRect r = pixmap.rect();
     r.adjust(2, 2, -2, -2);
-    painter.drawRoundRect(r, 4, 4);
+    painter.drawRoundedRect(r, 4, 4);
     painter.end();
 
     setMask(pixmap.createMaskFromColor(Qt::white));
@@ -89,9 +90,11 @@ void FloatingWidget::mouseMoveEvent(QMouseEvent *ev)
 
 void FloatingWidget::ensureOnScreen()
 {
-    QDesktopWidget w;
     QPoint p = pos();
-    QRect screen = w.screenGeometry(p);
+    QScreen *screen_ptr = QGuiApplication::screenAt(pos());
+    if (!screen_ptr)
+        screen_ptr = QGuiApplication::primaryScreen();
+    QRect screen = screen_ptr->geometry();
 
     if(p.x() < 0)
         p.rx() = 0;
