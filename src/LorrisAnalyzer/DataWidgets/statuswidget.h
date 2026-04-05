@@ -11,7 +11,7 @@
 #include <QColor>
 #include <QDialog>
 #include <vector>
-#include <QLinkedList>
+#include <list>
 
 #include "datawidget.h"
 #include "ui_statusmanager.h"
@@ -67,7 +67,7 @@ protected:
      void processData(analyzer_data *data);
 
 private:
-     QLinkedList<status>& states() { return m_states; }
+     std::list<status>& states() { return m_states; }
      status& unknown() { return m_unknown; }
      void updateActive();
      void updateUnknown();
@@ -77,8 +77,8 @@ private:
      void setValue(quint64 id, bool force);
 
      std::vector<QLabel*> m_labels;
-     QLinkedList<status> m_states;
-     QLinkedList<status*> m_active;
+     std::list<status> m_states;
+     std::list<status*> m_active;
      QLabel *m_emptyLabel;
      status m_unknown;
      quint64 m_lastVal;

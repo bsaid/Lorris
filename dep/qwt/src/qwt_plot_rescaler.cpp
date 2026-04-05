@@ -331,7 +331,7 @@ bool QwtPlotRescaler::eventFilter( QObject *object, QEvent *event )
 void QwtPlotRescaler::canvasResizeEvent( QResizeEvent* event )
 {
     int left, top, right, bottom;
-    canvas()->getContentsMargins( &left, &top, &right, &bottom );
+    { const QMargins _cm = canvas()->contentsMargins(); left = _cm.left(); top = _cm.top(); right = _cm.right(); bottom = _cm.bottom(); }
 
     const QSize marginSize( left + right, top + bottom );
 

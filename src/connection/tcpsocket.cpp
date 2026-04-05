@@ -69,7 +69,7 @@ void TcpSocket::doOpen()
     this->SetState(st_connecting);
     m_socket->connectToHost(m_address, m_port);
 
-    m_future = QtConcurrent::run(this, &TcpSocket::connectToHost);
+    m_future = QtConcurrent::run([this]() { return connectToHost(); });
     m_watcher.setFuture(m_future);
 }
 

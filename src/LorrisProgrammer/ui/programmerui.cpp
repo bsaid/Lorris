@@ -149,7 +149,7 @@ void ProgrammerUI::disableOvervoltVDDs()
         if((*itr)->text() == "<hiz>")
             continue;
 
-        QStringList split = (*itr)->text().split("V,", QString::SkipEmptyParts);
+        QStringList split = (*itr)->text().split("V,", Qt::SkipEmptyParts);
         if(split.size() != 2)
             return;
 

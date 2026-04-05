@@ -6,6 +6,7 @@
 ***********************************************/
 
 #include <QFile>
+#include <QRegularExpression>
 #include <QMenu>
 #include <QDir>
 #include <QSignalMapper>
@@ -159,7 +160,7 @@ void SessionMgr::saveSessionAct()
     if(name.isEmpty())
         return;
 
-    name.replace(QRegExp("[/\\\\<>\\*:\"\\|\\?]"), "_");
+    name.replace(QRegularExpression("[/\\\\<>\\*:\"\\|\\?]"), "_");
 
     if(name.startsWith("..") || name.startsWith('_'))
         name.prepend("-");

@@ -506,13 +506,13 @@ QwtText QwtPicker::trackerText( const QPoint &pos ) const
     switch ( rubberBand() )
     {
         case HLineRubberBand:
-            label.sprintf( "%d", pos.y() );
+            label = QString::asprintf( "%d", pos.y() );
             break;
         case VLineRubberBand:
-            label.sprintf( "%d", pos.x() );
+            label = QString::asprintf( "%d", pos.x() );
             break;
         default:
-            label.sprintf( "%d, %d", pos.x(), pos.y() );
+            label = QString::asprintf( "%d, %d", pos.x(), pos.y() );
     }
     return label;
 }
@@ -1064,8 +1064,8 @@ void QwtPicker::widgetMouseDoubleClickEvent( QMouseEvent *mouseEvent )
 */
 void QwtPicker::widgetWheelEvent( QWheelEvent *wheelEvent )
 {
-    if ( pickArea().contains( wheelEvent->pos() ) )
-        d_data->trackerPosition = wheelEvent->pos();
+    if ( pickArea().contains( wheelEvent->position().toPoint() ) )
+        d_data->trackerPosition = wheelEvent->position().toPoint();
     else
         d_data->trackerPosition = QPoint( -1, -1 );
 

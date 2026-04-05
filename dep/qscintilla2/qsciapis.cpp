@@ -24,6 +24,7 @@
 
 
 #include <stdlib.h>
+#include <algorithm>
 
 #include "Qsci/qsciapis.h"
 
@@ -598,7 +599,7 @@ void QsciAPIs::autoCompletionSelected(const QString &selection)
         owords = path.mid(1, path.length() - 2);
     }
 
-    origin = qLowerBound(prep->raw_apis, owords);
+    origin = std::lower_bound(prep->raw_apis.begin(), prep->raw_apis.end(), owords);
     /*
      * There is a bug somewhere, either in qLowerBound() or QList (or in GCC as
      * it seems to be Linux specific and the Qt code is the same on all

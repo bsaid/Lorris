@@ -17,7 +17,9 @@
 #include "../scriptstorage.h"
 #include "../scriptwidget.h"
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include "qtscriptengine.h"
+#endif
 
 ScriptEngine::ScriptEngine(WidgetArea *area, quint32 w_id, ScriptWidget *parent) :
     QObject(parent)
@@ -47,7 +49,9 @@ ScriptEngine *ScriptEngine::getEngine(int idx, WidgetArea *area, quint32 w_id, S
 {
     switch(idx)
     {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         case ENGINE_QTSCRIPT: return new QtScriptEngine(area, w_id, parent);
+#endif
 #ifdef WITH_PYTHON
         case ENGINE_PYTHON: return new PythonEngine(area, w_id, parent);
 #endif

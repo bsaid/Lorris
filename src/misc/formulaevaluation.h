@@ -10,7 +10,13 @@
 
 #include <QObject>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+// Forward declare to avoid needing QtQml framework header
+class QJSEngine;
+class QJSValue;
+#else
 class QScriptEngine;
+#endif
 
 class FormulaEvaluation : public QObject
 {
@@ -31,7 +37,11 @@ public slots:
     void showFormulaDialog();
 
 private:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QJSEngine *m_script_eng;
+#else
     QScriptEngine *m_script_eng;
+#endif
     QString m_formula;
     bool m_error;
 };

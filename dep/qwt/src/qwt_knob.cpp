@@ -38,7 +38,13 @@ static QSize qwtKnobSizeHint( const QwtKnob *knob, int min )
     const int d = 2 * ( extent + 4 ) + knobWidth;
 
     int left, right, top, bottom;
-    knob->getContentsMargins( &left, &top, &right, &bottom );
+    {
+        const QMargins _cm = knob->contentsMargins();
+        left = _cm.left();
+        top = _cm.top();
+        right = _cm.right();
+        bottom = _cm.bottom();
+    }
 
     return QSize( d + left + right, d + top + bottom );
 }
@@ -452,7 +458,7 @@ void QwtKnob::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     painter.setRenderHint( QPainter::Antialiasing, true );
@@ -832,7 +838,7 @@ int QwtKnob::markerSize() const
 QSize QwtKnob::sizeHint() const
 {
     const QSize hint = qwtKnobSizeHint( this, 50 );
-    return hint.expandedTo( QApplication::globalStrut() );
+    return hint;
 }
 
 /*!

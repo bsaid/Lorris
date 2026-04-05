@@ -346,7 +346,7 @@ void LorrisTerminal::sendButton()
     if(text.length() >= 3 && text.startsWith(QChar('"')) && text.endsWith(QChar('"'))) {
         data = text.mid(1, text.length()-2).toUtf8();
     } else {
-        QStringList nums = text.split(" ", QString::SkipEmptyParts);
+        QStringList nums = text.split(" ", Qt::SkipEmptyParts);
         bool ok = false;
         for(int i = 0; i < nums.size(); ++i)
         {

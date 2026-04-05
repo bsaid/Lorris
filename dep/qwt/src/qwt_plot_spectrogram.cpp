@@ -21,6 +21,7 @@
 #include <qthread.h>
 #include <qfuture.h>
 #include <qtconcurrentrun.h>
+#include <algorithm>
 #endif
 
 class QwtPlotSpectrogram::PrivateData
@@ -280,7 +281,7 @@ bool QwtPlotSpectrogram::testConrecFlag(
 void QwtPlotSpectrogram::setContourLevels( const QList<double> &levels )
 {
     d_data->contourLevels = levels;
-    qSort( d_data->contourLevels );
+    std::sort( d_data->contourLevels.begin(), d_data->contourLevels.end() );
 
     legendChanged();
     itemChanged();
@@ -439,8 +440,9 @@ QImage QwtPlotSpectrogram::renderImage(
         else
         {
             futures += QtConcurrent::run(
-                this, &QwtPlotSpectrogram::renderTile,
-                xMap, yMap, tile, &image );
+                [this, xMap, yMap, tile, &image]() {
+                    renderTile( xMap, yMap, tile, &image );
+                } );
         }
     }
     for ( int i = 0; i < futures.size(); i++ )

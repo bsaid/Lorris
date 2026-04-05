@@ -91,7 +91,7 @@ void QwtScaleWidget::initScale( QwtScaleDraw::Alignment align )
 {
     d_data = new PrivateData;
 
-    d_data->layoutFlags = 0;
+    d_data->layoutFlags = QwtScaleWidget::LayoutFlags();
     if ( align == QwtScaleDraw::RightScale )
         d_data->layoutFlags |= TitleInverted;
 
@@ -415,7 +415,7 @@ void QwtScaleWidget::paintEvent( QPaintEvent *event )
     painter.setClipRegion( event->region() );
 
     QStyleOption opt;
-    opt.init(this);
+    opt.initFrom(this);
     style()->drawPrimitive(QStyle::PE_Widget, &opt, &painter, this);
 
     draw( &painter );
@@ -719,7 +719,7 @@ QSize QwtScaleWidget::minimumSizeHint() const
         size.transpose();
 
     int left, right, top, bottom;
-    getContentsMargins( &left, &top, &right, &bottom );
+    { const QMargins _cm = contentsMargins(); left = _cm.left(); top = _cm.top(); right = _cm.right(); bottom = _cm.bottom(); }
     return size + QSize( left + right, top + bottom );
 }
 
